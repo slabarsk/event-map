@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,9 @@ import 'features/events/data/events_repository.dart';
 import 'features/events/data/supabase_events_repository.dart';
 import 'features/organizer/application/organizer_providers.dart';
 import 'features/organizer/data/organizer_repository.dart';
+import 'features/reminders/application/reminders_provider.dart';
+import 'features/reminders/data/reminder_scheduler.dart';
+import 'features/reminders/data/reminder_store.dart';
 import 'features/saved/application/saved_providers.dart';
 import 'features/saved/data/saved_events_repository.dart';
 import 'features/search/application/search_providers.dart';
@@ -49,12 +53,24 @@ Future<void> main() async {
   // içi demo repository'leriyle çalışır (bkz. ilgili provider'lar).
   final client = Env.hasSupabase ? Supabase.instance.client : null;
 
+  // Hatırlatıcılar yalnızca telefonda yerel bildirim olarak kurulur.
+  final mobile =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+  final scheduler = mobile ? await LocalReminderScheduler.create() : null;
+
   runApp(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
         eventsRepositoryProvider.overrideWithValue(events),
         adminRepositoryProvider.overrideWithValue(admin),
+        reminderStoreProvider.overrideWithValue(
+          SharedPrefsReminderStore(prefs),
+        ),
+        if (scheduler != null)
+          reminderSchedulerProvider.overrideWithValue(scheduler),
         if (client != null) ...[
           searchRepositoryProvider.overrideWithValue(
             SupabaseSearchRepository(client),

@@ -103,8 +103,13 @@ void main() {
 
     await tester.tap(find.byTooltip('Kaydet').first);
     await tester.pumpAndSettle();
+    // Kaydedince hatırlatıcı önerisi açılır; bu testte istenmez.
+    expect(find.text('Sana etkinlikten önce hatırlatalım mı?'), findsOneWidget);
+    await tester.tap(find.text('Hayır, teşekkürler'));
+    await tester.pumpAndSettle();
 
     expect(find.byTooltip('Kayıttan çıkar'), findsWidgets);
+    expect(find.text('Hatırlatıcı ekle'), findsOneWidget);
     expect(find.text('Etkinlik a'), findsNWidgets(2)); // kart + liste
     expect((await repo.ids()), {'a', 'b'});
   });

@@ -8,6 +8,7 @@ import '../../../core/widgets/common.dart';
 import '../../events/application/events_providers.dart';
 import '../../events/domain/event.dart';
 import '../../events/presentation/venue_events_sheet.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../application/saved_providers.dart';
 
 /// Kayıtlı etkinlikler: yaklaşanlar üstte, geçmişler altta.
@@ -94,6 +95,13 @@ class SavedScreen extends ConsumerWidget {
     return [
       for (final e in upcoming) ...[
         EventCard(event: e, now: now, showVenue: true),
+        Padding(
+          padding: const EdgeInsets.only(top: 6, left: 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ReminderChip(event: e, now: now),
+          ),
+        ),
         const SizedBox(height: 12),
       ],
       if (past.isNotEmpty) ...[

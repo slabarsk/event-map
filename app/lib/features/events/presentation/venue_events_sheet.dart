@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../application/events_providers.dart';
+import '../../reminders/application/reminders_provider.dart';
+import '../../reminders/domain/reminder_timing.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../../saved/application/saved_providers.dart';
 import '../domain/event.dart';
 import '../domain/event_format.dart';
@@ -216,11 +220,17 @@ class SaveEventButton extends ConsumerWidget {
           final nowSaved = await ref
               .read(savedIdsProvider.notifier)
               .toggle(event);
-          if (context.mounted) {
-            showMessage(
-              context,
-              nowSaved ? 'Kaydedildi' : 'Kayıttan çıkarıldı',
-            );
+          if (!context.mounted) return;
+          if (!nowSaved) {
+            // Kayıttan çıkan etkinliğin hatırlatıcısı da iptal edilir.
+            await ref.read(remindersProvider.notifier).remove(event.id);
+            if (context.mounted) showMessage(context, 'Kayıttan çıkarıldı');
+            return;
+          }
+          if (ReminderTiming.canRemind(event, ref.read(clockProvider)())) {
+            await ReminderSheet.offer(context, event);
+          } else {
+            showMessage(context, 'Kaydedildi');
           }
         } catch (e) {
           if (context.mounted) showMessage(context, '$e', error: true);
