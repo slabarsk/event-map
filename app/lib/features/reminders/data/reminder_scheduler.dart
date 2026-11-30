@@ -15,6 +15,13 @@ abstract class ReminderScheduler {
   });
 
   Future<void> cancel(int id);
+
+  /// Bekleyen tüm hatırlatıcılar (hesaptan yeniden kurulmadan önce).
+  Future<void> cancelPending();
+
+  /// Bekleyen ve gösterilmiş tüm bildirimler (çıkışta; önceki kullanıcının
+  /// etkinlik adları ekranda kalmasın).
+  Future<void> clear();
 }
 
 /// Bildirim kimliği: etkinlik kimliğinden kararlı 31 bitlik FNV-1a özeti.
@@ -97,6 +104,12 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel(int id) => _plugin.cancel(id: id);
+
+  @override
+  Future<void> cancelPending() => _plugin.cancelAllPendingNotifications();
+
+  @override
+  Future<void> clear() => _plugin.cancelAll();
 }
 
 /// Web ve testler: bildirim kurulmaz, izin her zaman var sayılır.
@@ -114,4 +127,10 @@ class NoopReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel(int id) async {}
+
+  @override
+  Future<void> cancelPending() async {}
+
+  @override
+  Future<void> clear() async {}
 }

@@ -1,11 +1,16 @@
+import 'dart:async';
+
+import 'package:event_map/features/auth/application/auth_controller.dart';
+import 'package:event_map/features/auth/data/auth_repository.dart';
+import 'package:event_map/features/auth/domain/app_user.dart';
 import 'package:event_map/features/events/application/events_providers.dart';
 import 'package:event_map/features/events/domain/event.dart';
 import 'package:event_map/features/events/presentation/venue_events_sheet.dart';
 import 'package:event_map/features/reminders/application/reminders_provider.dart';
 import 'package:event_map/features/reminders/data/reminder_scheduler.dart';
-import 'package:event_map/features/reminders/data/reminder_store.dart';
 import 'package:event_map/features/reminders/domain/reminder_timing.dart';
 import 'package:event_map/features/saved/application/saved_providers.dart';
+import 'package:event_map/features/saved/data/saved_events_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,8 +18,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Scheduler implements ReminderScheduler {
-  _Scheduler({this.granted = true});
-  bool granted;
+  bool granted = true;
   final scheduled = <int, DateTime>{};
 
   @override
@@ -30,6 +34,74 @@ class _Scheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel(int id) async => scheduled.remove(id);
+
+  @override
+  Future<void> cancelPending() async => scheduled.clear();
+
+  int clears = 0;
+  @override
+  Future<void> clear() async {
+    clears++;
+    scheduled.clear();
+  }
+}
+
+AppUser _user(String id) => AppUser(
+  id: id,
+  fullName: 'Kullanıcı $id',
+  email: '$id@test.local',
+  role: UserRole.user,
+  onboardingCompleted: true,
+  kvkkConsentAt: DateTime(2026, 11, 1),
+);
+
+/// Oturum değişimi stream'den yayınlanır (giriş, çıkış, hesap değişimi).
+class _Auth implements AuthRepository {
+  _Auth(this.user);
+  AppUser? user;
+  final _changes = StreamController<AppUser?>.broadcast();
+
+  void emit(AppUser? next) {
+    user = next;
+    _changes.add(next);
+  }
+
+  @override
+  Stream<AppUser?> authStateChanges() => _changes.stream;
+  @override
+  Future<AppUser?> currentUser() async => user;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Her hesabın kayıtları ayrı; Supabase'deki RLS gibi yalnızca oturumdaki
+/// kullanıcınınkiler görünür.
+class _AccountRepo implements SavedEventsRepository {
+  _AccountRepo(this._auth);
+  final _Auth _auth;
+  final accounts = <String, DemoSavedEventsRepository>{};
+  bool offline = false;
+
+  DemoSavedEventsRepository get _current =>
+      accounts.putIfAbsent(_auth.user!.id, DemoSavedEventsRepository.new);
+
+  @override
+  Future<Set<String>> ids() => _current.ids();
+  @override
+  Future<List<MapEvent>> list() => _current.list();
+  @override
+  Future<void> save(MapEvent event) => _current.save(event);
+  @override
+  Future<void> remove(String eventId) => _current.remove(eventId);
+  @override
+  Future<Map<String, DateTime>> reminders() async {
+    if (offline) throw const SavedEventsFailure('çevrimdışı');
+    return _current.reminders();
+  }
+
+  @override
+  Future<void> setReminder(String eventId, DateTime? at) =>
+      _current.setReminder(eventId, at);
 }
 
 final _now = DateTime.utc(2026, 11, 27, 7); // Cuma 10:00, İstanbul.
@@ -138,64 +210,135 @@ void main() {
     });
   });
 
-  group('Hatırlatıcı kaydı', () {
-    ProviderContainer container(_Scheduler scheduler, ReminderStore store) {
+  group('Hesaba bağlı hatırlatıcı', () {
+    late _Auth auth;
+    late _AccountRepo repo;
+    late _Scheduler scheduler;
+
+    ProviderContainer container() {
       final c = ProviderContainer(
+        // Uygulamada hata sonrası otomatik yeniden deneme açık (bağlantı
+        // gelince eşitlenir); testte hatanın kendisi görülsün.
+        retry: (_, _) => null,
         overrides: [
           clockProvider.overrideWithValue(() => _now),
+          authRepositoryProvider.overrideWithValue(auth),
+          savedEventsRepositoryProvider.overrideWithValue(repo),
           reminderSchedulerProvider.overrideWithValue(scheduler),
-          reminderStoreProvider.overrideWithValue(store),
         ],
       );
       addTearDown(c.dispose);
+      // Uygulama kökündeki gibi sağlayıcı canlı tutulur.
+      c.listen(remindersProvider, (_, _) {});
       return c;
     }
 
-    test(
-      'kurulunca bildirim zamanlanır ve saklanır; kaldırınca iptal',
-      () async {
-        final scheduler = _Scheduler();
-        final store = MemoryReminderStore();
-        final c = container(scheduler, store);
-        final at = DateTime.utc(2026, 11, 28, 15);
-        expect(
-          await c.read(remindersProvider.notifier).set(_event(), at),
-          isTrue,
-        );
-        expect(scheduler.scheduled[reminderNotificationId('caz')], at);
-        expect((await store.load())['caz'], at);
+    setUp(() {
+      auth = _Auth(_user('ayse'));
+      repo = _AccountRepo(auth);
+      scheduler = _Scheduler();
+    });
 
-        await c.read(remindersProvider.notifier).remove('caz');
-        expect(scheduler.scheduled, isEmpty);
-        expect(await store.load(), isEmpty);
-      },
-    );
+    test('kurulunca hesaba yazılır ve cihazda zamanlanır; kaldırınca ikisi de gider', () async {
+      final c = container();
+      await c.read(remindersProvider.future);
+      await repo.save(_event());
+      final at = DateTime.utc(2026, 11, 28, 15);
+      expect(
+        await c.read(remindersProvider.notifier).set(_event(), at),
+        isTrue,
+      );
+      expect(await repo.reminders(), {'caz': at});
+      expect(scheduler.scheduled[reminderNotificationId('caz')], at);
 
-    test('izin verilmezse hiçbir şey kaydedilmez', () async {
-      final scheduler = _Scheduler(granted: false);
-      final store = MemoryReminderStore();
-      final c = container(scheduler, store);
+      await c.read(remindersProvider.notifier).remove('caz');
+      expect(await repo.reminders(), isEmpty);
+      expect(scheduler.scheduled, isEmpty);
+    });
+
+    test('izin verilmezse hesaba da cihaza da yazılmaz', () async {
+      scheduler.granted = false;
+      final c = container();
+      await c.read(remindersProvider.future);
+      await repo.save(_event());
       expect(
         await c
             .read(remindersProvider.notifier)
             .set(_event(), DateTime.utc(2026, 11, 28, 15)),
         isFalse,
       );
+      expect(await repo.reminders(), isEmpty);
       expect(scheduler.scheduled, isEmpty);
-      expect(await store.load(), isEmpty);
     });
 
-    test('zamanı geçmiş hatırlatıcılar açılışta temizlenir', () async {
-      final store = MemoryReminderStore();
-      await store.save({
-        'eski': DateTime.utc(2026, 11, 26),
-        'caz': DateTime.utc(2026, 11, 28, 15),
-      });
-      final c = container(_Scheduler(), store);
+    test('girişte hesaptaki hatırlatıcılar cihazda yeniden kurulur', () async {
+      // Yeni telefon: cihazda başka bir eski bildirim kalmış.
+      scheduler.scheduled[99] = DateTime.utc(2026, 12, 1);
+      await repo.save(_event());
+      await repo.setReminder('caz', DateTime.utc(2026, 11, 28, 15));
+      final past = _event(start: DateTime.utc(2026, 11, 26, 17));
+      await repo.save(MapEvent.fromRow(_row('gecmis', past)));
+      await repo.setReminder('gecmis', DateTime.utc(2026, 11, 26, 15));
+
+      final c = container();
       expect(await c.read(remindersProvider.future), {
         'caz': DateTime.utc(2026, 11, 28, 15),
       });
-      expect((await store.load()).keys, ['caz']);
+      expect(scheduler.scheduled, {
+        reminderNotificationId('caz'): DateTime.utc(2026, 11, 28, 15),
+      });
+    });
+
+    test('çıkışta cihazdaki tüm bildirimler iptal edilir', () async {
+      await repo.save(_event());
+      await repo.setReminder('caz', DateTime.utc(2026, 11, 28, 15));
+      final c = container();
+      await c.read(remindersProvider.future);
+      expect(scheduler.scheduled, hasLength(1));
+
+      auth.emit(null);
+      await pumpEventQueue();
+      expect(await c.read(remindersProvider.future), isEmpty);
+      expect(scheduler.scheduled, isEmpty);
+      expect(scheduler.clears, 1);
+    });
+
+    test(
+      'başka hesapla girilince yalnızca onun hatırlatıcıları kurulur',
+      () async {
+        await repo.save(_event());
+        await repo.setReminder('caz', DateTime.utc(2026, 11, 28, 15));
+        final c = container();
+        await c.read(remindersProvider.future);
+
+        auth.emit(null);
+        await pumpEventQueue();
+        auth.emit(_user('burak'));
+        await pumpEventQueue();
+        expect(await c.read(remindersProvider.future), isEmpty);
+        expect(scheduler.scheduled, isEmpty);
+
+        // Ayşe geri gelince kendi hatırlatıcısı yeniden kurulur.
+        auth.emit(null);
+        await pumpEventQueue();
+        auth.emit(_user('ayse'));
+        await pumpEventQueue();
+        expect((await c.read(remindersProvider.future)).keys, ['caz']);
+        expect(scheduler.scheduled.keys, [reminderNotificationId('caz')]);
+      },
+    );
+
+    test('hesap okunamazsa cihazdaki bildirimlere dokunulmaz', () async {
+      scheduler.scheduled[reminderNotificationId('caz')] = DateTime.utc(
+        2026,
+        11,
+        28,
+        15,
+      );
+      repo.offline = true;
+      final c = container();
+      await expectLater(c.read(remindersProvider.future), throwsA(anything));
+      expect(scheduler.scheduled, hasLength(1));
     });
   });
 
@@ -210,6 +353,7 @@ void main() {
       final c = ProviderContainer(
         overrides: [
           clockProvider.overrideWithValue(() => _now),
+          authRepositoryProvider.overrideWithValue(_Auth(_user('ayse'))),
           reminderSchedulerProvider.overrideWithValue(scheduler),
         ],
       );
@@ -332,3 +476,14 @@ void main() {
     });
   });
 }
+
+Map<String, dynamic> _row(String id, MapEvent e) => {
+  'id': id,
+  'title': e.title,
+  'starts_at': e.startsAt.toIso8601String(),
+  'category': e.category,
+  'venue_id': id,
+  'venue_name': e.venueName,
+  'lat': e.lat,
+  'lng': e.lng,
+};

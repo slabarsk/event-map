@@ -25,6 +25,7 @@ Stage 3 ve Stage 4 tamamlandı. Stage 5'te fiyat ajanı ve yönetim paneli canl�
 **Sıradaki işler**
 
 1. Yeni kaynak (`20261119000000_stage5_sources.sql`) ve duplicate merge (`20261126010000_duplicate_merge.sql`) migration'larını canlıya uygulayıp küçük limitli canlı crawl ile doğrulamak (bkz. [kaynak denetimi](../docs/sources.md)).
+   Hesaba bağlı hatırlatıcılar için `20261130000000_saved_event_reminders.sql` de uygulanmalı; uygulanana kadar canlıda hatırlatıcı kaydedilemez.
 2. Google girişini iOS ve Android cihazda denemek.
 
 ---

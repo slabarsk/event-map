@@ -21,6 +21,12 @@ abstract class SavedEventsRepository {
 
   Future<void> save(MapEvent event);
   Future<void> remove(String eventId);
+
+  /// Hatırlatıcısı kurulu kayıtlar: etkinlik kimliği → hatırlatma anı (UTC).
+  Future<Map<String, DateTime>> reminders();
+
+  /// Kayıtlı etkinliğin hatırlatıcısını kurar; [at] null ise kaldırır.
+  Future<void> setReminder(String eventId, DateTime? at);
 }
 
 class SupabaseSavedEventsRepository implements SavedEventsRepository {
@@ -74,6 +80,40 @@ class SupabaseSavedEventsRepository implements SavedEventsRepository {
     );
   }
 
+  @override
+  Future<Map<String, DateTime>> reminders() async {
+    if (_uid == null) return {};
+    final rows = await _guard(
+      () => _client
+          .from('saved_events')
+          .select('event_id, remind_at')
+          .not('remind_at', 'is', null),
+    );
+    return {
+      for (final r in rows)
+        r['event_id'] as String: DateTime.parse(r['remind_at'] as String)
+            .toUtc(),
+    };
+  }
+
+  @override
+  Future<void> setReminder(String eventId, DateTime? at) async {
+    final uid = _uid;
+    if (uid == null) {
+      throw const SavedEventsFailure(
+        'Hatırlatıcı kurmak için giriş yapmalısın.',
+      );
+    }
+    // Yalnızca remind_at güncellenebilir (kolon izni); upsert kullanılmaz.
+    await _guard(
+      () => _client
+          .from('saved_events')
+          .update({'remind_at': at?.toUtc().toIso8601String()})
+          .eq('user_id', uid)
+          .eq('event_id', eventId),
+    );
+  }
+
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
@@ -86,6 +126,7 @@ class SupabaseSavedEventsRepository implements SavedEventsRepository {
 /// Supabase olmadan (demo modu ve testler) bellek içi kayıtlar.
 class DemoSavedEventsRepository implements SavedEventsRepository {
   final Map<String, MapEvent> _saved = {};
+  final Map<String, DateTime> _reminders = {};
 
   @override
   Future<Set<String>> ids() async => {..._saved.keys};
@@ -98,5 +139,24 @@ class DemoSavedEventsRepository implements SavedEventsRepository {
   Future<void> save(MapEvent event) async => _saved[event.id] = event;
 
   @override
-  Future<void> remove(String eventId) async => _saved.remove(eventId);
+  Future<void> remove(String eventId) async {
+    _saved.remove(eventId);
+    _reminders.remove(eventId); // satırla birlikte silinir
+  }
+
+  @override
+  Future<Map<String, DateTime>> reminders() async => {..._reminders};
+
+  @override
+  Future<void> setReminder(String eventId, DateTime? at) async {
+    // Kayıt yoksa güncellenecek satır da yok (Supabase'deki update gibi).
+    if (!_saved.containsKey(eventId)) {
+      return;
+    }
+    if (at == null) {
+      _reminders.remove(eventId);
+    } else {
+      _reminders[eventId] = at.toUtc();
+    }
+  }
 }

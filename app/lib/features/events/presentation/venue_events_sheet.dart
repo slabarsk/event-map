@@ -233,8 +233,9 @@ class SaveEventButton extends ConsumerWidget {
               .toggle(event);
           if (!context.mounted) return;
           if (!nowSaved) {
-            // Kayıttan çıkan etkinliğin hatırlatıcısı da iptal edilir.
-            await ref.read(remindersProvider.notifier).remove(event.id);
+            // Hesaptaki hatırlatıcı satırla birlikte silindi; cihazdaki de
+            // iptal edilir.
+            await ref.read(remindersProvider.notifier).forget(event.id);
             if (context.mounted) showMessage(context, 'Kayıttan çıkarıldı');
             return;
           }

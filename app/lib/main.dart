@@ -21,7 +21,6 @@ import 'features/organizer/application/organizer_providers.dart';
 import 'features/organizer/data/organizer_repository.dart';
 import 'features/reminders/application/reminders_provider.dart';
 import 'features/reminders/data/reminder_scheduler.dart';
-import 'features/reminders/data/reminder_store.dart';
 import 'features/saved/application/saved_providers.dart';
 import 'features/saved/data/saved_events_repository.dart';
 import 'features/search/application/search_providers.dart';
@@ -66,9 +65,6 @@ Future<void> main() async {
         authRepositoryProvider.overrideWithValue(repository),
         eventsRepositoryProvider.overrideWithValue(events),
         adminRepositoryProvider.overrideWithValue(admin),
-        reminderStoreProvider.overrideWithValue(
-          SharedPrefsReminderStore(prefs),
-        ),
         if (scheduler != null)
           reminderSchedulerProvider.overrideWithValue(scheduler),
         if (client != null) ...[
