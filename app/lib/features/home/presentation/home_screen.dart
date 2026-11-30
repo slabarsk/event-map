@@ -110,7 +110,7 @@ class _UserHome extends ConsumerWidget {
           trailing: GlassIconButton(
             icon: Icons.notifications_none_rounded,
             tooltip: 'Bildirimler',
-            onPressed: () => context.push(Routes.settings),
+            onPressed: () => context.push(Routes.notifications),
           ),
         ),
         const SizedBox(height: 20),

@@ -109,7 +109,7 @@ class ProfileScreen extends ConsumerWidget {
                                 if (prefs.notifyWeekend) 'Hafta sonu',
                                 if (prefs.notifyNearby) 'Yakınımda',
                               ].join(', ').ifEmpty('Kapalı'),
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(Routes.notifications),
                             ),
                           ],
                         ],

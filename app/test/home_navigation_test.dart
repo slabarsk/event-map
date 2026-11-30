@@ -81,6 +81,10 @@ void main() {
           path: '/map',
           builder: (_, _) => const Scaffold(body: Text('Harita açıldı')),
         ),
+        GoRoute(
+          path: '/notifications',
+          builder: (_, _) => const Scaffold(body: Text('Bildirimler açıldı')),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -117,5 +121,15 @@ void main() {
     expect(router.routeInformationProvider.value.uri.path, '/map');
     expect(container.read(mapFiltersProvider).activeCount, 0);
     expect(container.read(mapSearchProvider), isNull);
+  });
+
+  testWidgets('zil bildirimler ekranını açar, profil ayarlarını değil', (
+    tester,
+  ) async {
+    final (_, router) = await pumpHome(tester);
+    await tester.tap(find.byTooltip('Bildirimler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bildirimler açıldı'), findsOneWidget);
+    expect(router.state.uri.path, '/notifications');
   });
 }
