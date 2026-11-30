@@ -6,9 +6,9 @@ Plan 10 aşamadan oluşur. Her aşamada hedef, yapılacaklar ve haftalık sunumd
 
 ---
 
-## Güncel durum (19 Kasım 2026)
+## Güncel durum (30 Kasım 2026)
 
-Stage 3 ve Stage 4 tamamlandı. Stage 5'te fiyat ajanı ve yönetim paneli canlıda; "near me tonight" araması, organizatör paneli, kayıtlı etkinlikler, beş kaynak adapter'ı ve kaynaklar arası duplicate merge eklendi. 27 Kasım'da harita filtreleri/pin kümeleme, gerçek etkinlik verili ana sayfa haritası ve kategoriden filtreli haritaya geçiş tamamlandı. Yeni kaynak/dedup migration'larının canlıya uygulanması sırada.
+Stage 3 ve Stage 4 tamamlandı. Stage 5'te fiyat ajanı ve yönetim paneli canlıda; "near me tonight" araması, organizatör paneli, kayıtlı etkinlikler, beş kaynak adapter'ı ve kaynaklar arası duplicate merge eklendi. 27 Kasım'da harita filtreleri/pin kümeleme, gerçek etkinlik verili ana sayfa haritası ve kategoriden filtreli haritaya geçiş tamamlandı. 30 Kasım'da kayıtlı etkinlik hatırlatıcıları (hesaba bağlı, cihazda yerel bildirim), bildirimler ekranı ve tercih bazlı ayar ekranları eklendi. Tüm migration'lar canlıda; beş kaynağın küçük limitli canlı crawl ile doğrulanması sırada.
 
 **Canlıda çalışanlar**
 
@@ -24,9 +24,9 @@ Stage 3 ve Stage 4 tamamlandı. Stage 5'te fiyat ajanı ve yönetim paneli canl�
 
 **Sıradaki işler**
 
-1. Yeni kaynak (`20261119000000_stage5_sources.sql`) ve duplicate merge (`20261126010000_duplicate_merge.sql`) migration'larını canlıya uygulayıp küçük limitli canlı crawl ile doğrulamak (bkz. [kaynak denetimi](../docs/sources.md)).
-   Hesaba bağlı hatırlatıcılar için `20261130000000_saved_event_reminders.sql` de uygulanmalı; uygulanana kadar canlıda hatırlatıcı kaydedilemez.
+1. Beş kaynağı küçük limitli canlı crawl ile doğrulamak (migration'lar canlıda; bkz. [kaynak denetimi](../docs/sources.md)).
 2. Google girişini iOS ve Android cihazda denemek.
+3. Hatırlatıcı bildirimlerini Android cihazda denemek (iOS simülatörde doğrulandı; Android derlemesi henüz denenmedi).
 
 ---
 
