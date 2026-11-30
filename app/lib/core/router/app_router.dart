@@ -37,6 +37,11 @@ abstract final class Routes {
   static const map = '/map';
   static const profile = '/profile';
   static const settings = '/profile/settings';
+  static String settingsSection(SettingsSection section) =>
+      switch (section.slug) {
+        null => settings,
+        final slug => '$settings?bolum=$slug',
+      };
   static const notifications = '/notifications';
   static const saved = '/saved';
   static const submitEvent = '/organizer/new';
@@ -131,6 +136,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.settings,
         builder: (_, s) => SettingsScreen(
           fromOnboarding: s.uri.queryParameters['from'] == 'onboarding',
+          section: SettingsSection.fromSlug(s.uri.queryParameters['bolum']),
         ),
       ),
       GoRoute(

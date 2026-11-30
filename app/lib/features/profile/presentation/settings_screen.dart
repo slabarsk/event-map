@@ -14,10 +14,32 @@ import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../onboarding/presentation/organizer_steps.dart';
 import '../../onboarding/presentation/user_steps.dart';
 
+/// Profildeki bir tercih satırından açılınca yalnızca o bölüm gösterilir.
+enum SettingsSection {
+  all(null, 'Profil ayarları'),
+  interests('ilgi', 'İlgi alanları'),
+  location('bolge', 'Bölge ve mesafe'),
+  budget('butce', 'Bütçe');
+
+  const SettingsSection(this.slug, this.title);
+  final String? slug;
+  final String title;
+
+  static SettingsSection fromSlug(String? slug) => values.firstWhere(
+    (s) => s.slug != null && s.slug == slug,
+    orElse: () => all,
+  );
+}
+
 /// Profil ayarları. Onboarding'den gelindiyse kaydedince ana sayfaya geçer.
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key, this.fromOnboarding = false});
+  const SettingsScreen({
+    super.key,
+    this.fromOnboarding = false,
+    this.section = SettingsSection.all,
+  });
   final bool fromOnboarding;
+  final SettingsSection section;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -64,6 +86,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final prefs = draft.preferences;
     void set(AppUser u) => setState(() => _draft = u);
     void setPrefs(UserPreferences p) => set(draft.copyWith(preferences: p));
+    // Organizatör ayarları tek parça; bölüm seçimi yalnızca kullanıcıda geçerli.
+    final single = widget.section != SettingsSection.all && !draft.isOrganizer;
+    bool show(SettingsSection s) => !single || widget.section == s;
 
     return Scaffold(
       appBar: AppBar(
@@ -74,7 +99,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ? context.go(Routes.home)
               : (context.canPop() ? context.pop() : context.go(Routes.profile)),
         ),
-        title: Text(trUpper('Profil ayarları')),
+        title: Text(
+          trUpper(single ? widget.section.title : SettingsSection.all.title),
+        ),
       ),
       body: AuroraBackground(
         colors: AppColors.blobsFor(draft.role),
@@ -114,26 +141,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           const SizedBox(height: 24),
                         ],
-                        const SectionLabel('Kişisel bilgiler'),
-                        TextFormField(
-                          initialValue: draft.fullName,
-                          textCapitalization: TextCapitalization.words,
-                          onChanged: (v) => set(draft.copyWith(fullName: v)),
-                          decoration: const InputDecoration(
-                            labelText: 'Ad soyad',
-                            prefixIcon: Icon(Icons.person_outline_rounded),
+                        if (!single) ...[
+                          const SectionLabel('Kişisel bilgiler'),
+                          TextFormField(
+                            initialValue: draft.fullName,
+                            textCapitalization: TextCapitalization.words,
+                            onChanged: (v) => set(draft.copyWith(fullName: v)),
+                            decoration: const InputDecoration(
+                              labelText: 'Ad soyad',
+                              prefixIcon: Icon(Icons.person_outline_rounded),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          initialValue: draft.email,
-                          enabled: false,
-                          decoration: const InputDecoration(
-                            labelText: 'E-posta',
-                            prefixIcon: Icon(Icons.mail_outline_rounded),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            initialValue: draft.email,
+                            enabled: false,
+                            decoration: const InputDecoration(
+                              labelText: 'E-posta',
+                              prefixIcon: Icon(Icons.mail_outline_rounded),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 32),
+                          const SizedBox(height: 32),
+                        ],
                         if (draft.isOrganizer) ...[
                           const SectionLabel('Organizasyon'),
                           OrganizationFields(
@@ -162,48 +191,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 set(draft.copyWith(organization: o)),
                           ),
                         ] else ...[
-                          const SectionLabel('İlgi alanları'),
-                          CategoryPicker(
-                            selected: prefs.categories,
-                            onChanged: (s) =>
-                                setPrefs(prefs.copyWith(categories: s)),
-                          ),
-                          const SizedBox(height: 32),
-                          const SectionLabel('Bölge'),
-                          DistrictPicker(
-                            value: prefs.district,
-                            accent: accent,
-                            onChanged: (d) => setPrefs(
-                              d == null
-                                  ? prefs.copyWith(clearDistrict: true)
-                                  : prefs.copyWith(district: d),
+                          if (show(SettingsSection.interests)) ...[
+                            // Tek bölümde başlıkla aynı etiket tekrarlanmaz.
+                            if (!single) const SectionLabel('İlgi alanları'),
+                            CategoryPicker(
+                              selected: prefs.categories,
+                              onChanged: (s) =>
+                                  setPrefs(prefs.copyWith(categories: s)),
                             ),
-                          ),
-                          const SizedBox(height: 32),
-                          const SectionLabel('Yakınımda mesafesi'),
-                          RadiusPicker(
-                            value: prefs.radiusKm,
-                            accent: accent,
-                            onChanged: (km) =>
-                                setPrefs(prefs.copyWith(radiusKm: km)),
-                          ),
-                          const SizedBox(height: 32),
-                          const SectionLabel('Bütçe'),
-                          SurfaceCard(
-                            child: BudgetPicker(
-                              prefs: prefs,
+                            const SizedBox(height: 32),
+                          ],
+                          if (show(SettingsSection.location)) ...[
+                            const SectionLabel('Bölge'),
+                            DistrictPicker(
+                              value: prefs.district,
                               accent: accent,
-                              onChanged: setPrefs,
+                              onChanged: (d) => setPrefs(
+                                d == null
+                                    ? prefs.copyWith(clearDistrict: true)
+                                    : prefs.copyWith(district: d),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 32),
-                          const SectionLabel('Bildirimler'),
-                          SurfaceCard(
-                            child: NotificationToggles(
-                              prefs: prefs,
-                              onChanged: setPrefs,
+                            const SizedBox(height: 32),
+                            const SectionLabel('Yakınımda mesafesi'),
+                            RadiusPicker(
+                              value: prefs.radiusKm,
+                              accent: accent,
+                              onChanged: (km) =>
+                                  setPrefs(prefs.copyWith(radiusKm: km)),
                             ),
-                          ),
+                            const SizedBox(height: 32),
+                          ],
+                          if (show(SettingsSection.budget)) ...[
+                            // Tek bölümde başlıkla aynı etiket tekrarlanmaz.
+                            if (!single) const SectionLabel('Bütçe'),
+                            SurfaceCard(
+                              child: BudgetPicker(
+                                prefs: prefs,
+                                accent: accent,
+                                onChanged: setPrefs,
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                          ],
+                          if (!single) ...[
+                            const SectionLabel('Bildirimler'),
+                            SurfaceCard(
+                              child: NotificationToggles(
+                                prefs: prefs,
+                                onChanged: setPrefs,
+                              ),
+                            ),
+                          ],
                         ],
                       ],
                     ),

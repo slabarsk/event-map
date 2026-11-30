@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalog.dart';
 import '../../../core/router/app_router.dart';
+import 'settings_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
@@ -82,7 +83,11 @@ class ProfileScreen extends ConsumerWidget {
                                   .map((c) => c.label)
                                   .take(3)
                                   .join(', '),
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(
+                                Routes.settingsSection(
+                                  SettingsSection.interests,
+                                ),
+                              ),
                             ),
                             const Divider(indent: 64),
                             _Tile(
@@ -90,7 +95,11 @@ class ProfileScreen extends ConsumerWidget {
                               title: 'Bölge ve mesafe',
                               value:
                                   '${prefs.district ?? 'Konumuma göre'} · ${prefs.radiusKm} km',
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(
+                                Routes.settingsSection(
+                                  SettingsSection.location,
+                                ),
+                              ),
                             ),
                             const Divider(indent: 64),
                             _Tile(
@@ -99,7 +108,9 @@ class ProfileScreen extends ConsumerWidget {
                               value: prefs.freeOnly
                                   ? 'Yalnızca ücretsiz'
                                   : Catalog.priceCapLabel(prefs.maxPrice),
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(
+                                Routes.settingsSection(SettingsSection.budget),
+                              ),
                             ),
                             const Divider(indent: 64),
                             _Tile(
