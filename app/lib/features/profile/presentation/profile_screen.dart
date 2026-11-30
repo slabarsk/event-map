@@ -294,7 +294,15 @@ class _ProfileHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          RoleBadge(role: user.role, dense: true),
+                          // Konum, rol etiketinin yanında aynı satırda durur.
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              RoleBadge(role: user.role, dense: true),
+                              if (subtitle.isNotEmpty) _LocationTag(subtitle),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -340,23 +348,6 @@ class _ProfileHeader extends StatelessWidget {
                     ],
                   ],
                 ),
-                if (subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.place_rounded,
-                        size: 16,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        subtitle,
-                        style: text.bodyMedium?.copyWith(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
@@ -364,6 +355,41 @@ class _ProfileHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rol etiketiyle aynı boyda, başlık degradesi üzerinde yarı saydam konum.
+class _LocationTag extends StatelessWidget {
+  const _LocationTag(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.22),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(
+        color: Colors.white.withValues(alpha: 0.6),
+        width: 1.2,
+      ),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.place_rounded, size: 14, color: Colors.white),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 extension on String {
