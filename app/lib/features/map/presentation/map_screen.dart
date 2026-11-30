@@ -16,6 +16,8 @@ import 'widgets/map_filter_sheet.dart';
 
 export 'widgets/event_map_view.dart' show izmirCenter;
 
+const _initialZoom = 12.0;
+
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, this.showTiles = true});
   final bool showTiles;
@@ -59,6 +61,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  void _resetCamera() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _map.move(izmirCenter, _initialZoom);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final groups = ref.watch(venueGroupsProvider);
@@ -83,6 +91,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _map.fitCamera(fit);
         });
+      }
+    });
+
+    // Filtre ve arama tamamen kalkınca kamera önceki dar kadrajda kalmaz.
+    ref.listen(mapFiltersProvider, (previous, next) {
+      if ((previous?.activeCount ?? 0) > 0 &&
+          next.activeCount == 0 &&
+          ref.read(mapSearchProvider) == null) {
+        _resetCamera();
+      }
+    });
+    ref.listen(mapSearchProvider, (previous, next) {
+      if (previous != null &&
+          next == null &&
+          ref.read(mapFiltersProvider).activeCount == 0) {
+        _resetCamera();
       }
     });
 
@@ -117,7 +141,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         GlassIconButton(
                           icon: Icons.center_focus_strong_rounded,
                           tooltip: 'Şehir merkezine dön',
-                          onPressed: () => _map.move(izmirCenter, 12),
+                          onPressed: () => _map.move(izmirCenter, _initialZoom),
                         ),
                       ],
                     ),

@@ -7,6 +7,7 @@ import 'package:event_map/features/map/application/map_filter_provider.dart';
 import 'package:event_map/features/map/domain/map_filters.dart';
 import 'package:event_map/features/map/presentation/map_screen.dart';
 import 'package:event_map/features/map/presentation/widgets/event_map_view.dart';
+import 'package:flutter_map/flutter_map.dart' show MapCamera, MarkerLayer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 class _Location implements LocationService {
   _Location(this.result);
-  final LatLng? result;
+  LatLng? result;
   int requests = 0;
   @override
   Future<LatLng?> current() async {
@@ -27,16 +28,42 @@ class _Location implements LocationService {
 
 final _now = DateTime.utc(2026, 11, 27, 7);
 
+class _CountingRepository extends DemoEventsRepository {
+  _CountingRepository() : super(clock: () => _now);
+  int calls = 0;
+
+  @override
+  Future<List<MapEvent>> upcoming({
+    required DateTime from,
+    DateTime? to,
+    Set<String> categories = const {},
+    int? maxPrice,
+    LatLng? location,
+    int? radiusM,
+  }) {
+    calls++;
+    return super.upcoming(
+      from: from,
+      to: to,
+      categories: categories,
+      maxPrice: maxPrice,
+      location: location,
+      radiusM: radiusM,
+    );
+  }
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   LocationService? location,
+  DemoEventsRepository? repository,
 }) async {
   await tester.binding.setSurfaceSize(const Size(390, 844));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final container = ProviderContainer(
     overrides: [
       eventsRepositoryProvider.overrideWithValue(
-        DemoEventsRepository(clock: () => _now),
+        repository ?? DemoEventsRepository(clock: () => _now),
       ),
       clockProvider.overrideWithValue(() => _now),
       if (location != null) locationServiceProvider.overrideWithValue(location),
@@ -59,6 +86,19 @@ Future<void> _openFilters(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('open-map-filters')));
   await tester.pumpAndSettle();
 }
+
+Future<void> _pickRadiusAndApply(WidgetTester tester, String label) async {
+  await _openFilters(tester);
+  final distance = find.widgetWithText(ChoiceChip, label);
+  await tester.ensureVisible(distance);
+  await tester.tap(distance);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('apply-map-filters')));
+  await tester.pumpAndSettle();
+}
+
+MapCamera _camera(WidgetTester tester) =>
+    MapCamera.of(tester.element(find.byType(MarkerLayer).last));
 
 void main() {
   setUpAll(() async {
@@ -248,5 +288,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Etkinlik b'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'panel yeniden açılınca konum tazelenir, aynı panelde tekrar sorulmaz',
+    (tester) async {
+      final location = _Location(const LatLng(38.43, 27.14));
+      final container = await _pump(tester, location: location);
+      await _pickRadiusAndApply(tester, '2 km');
+      expect(location.requests, 1);
+
+      // Kullanıcı yer değiştirdi; yeni panelde ilk mesafe seçimi konumu yeniler.
+      location.result = const LatLng(38.46, 27.21);
+      await _openFilters(tester);
+      for (final label in ['5 km', '10 km']) {
+        final chip = find.widgetWithText(ChoiceChip, label);
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+      }
+      expect(location.requests, 2);
+      await tester.tap(find.byKey(const ValueKey('apply-map-filters')));
+      await tester.pumpAndSettle();
+      expect(container.read(mapFiltersProvider).radiusKm, 10);
+      expect(
+        container.read(mapFiltersProvider).location,
+        const LatLng(38.46, 27.21),
+      );
+    },
+  );
+
+  testWidgets('filtreler sıfırlanınca kamera şehir merkezine döner', (
+    tester,
+  ) async {
+    await _pump(tester, location: _Location(const LatLng(38.46, 27.21)));
+    expect(_camera(tester).center, izmirCenter);
+    await _pickRadiusAndApply(tester, '2 km');
+    expect(_camera(tester).zoom, greaterThan(12));
+    await tester.tap(find.widgetWithText(ActionChip, 'Sıfırla'));
+    await tester.pumpAndSettle();
+    expect(_camera(tester).center, izmirCenter);
+    expect(_camera(tester).zoom, 12);
+  });
+
+  testWidgets('aynı filtreler tekrar uygulanınca sorgu yinelenmez', (
+    tester,
+  ) async {
+    final repository = _CountingRepository();
+    final container = await _pump(tester, repository: repository);
+    final notifier = container.read(mapFiltersProvider.notifier);
+    notifier.apply(const MapFilters(categories: {'concert', 'theatre'}));
+    await tester.pumpAndSettle();
+    final calls = repository.calls;
+    notifier.apply(const MapFilters(categories: {'theatre', 'concert'}));
+    await tester.pumpAndSettle();
+    expect(repository.calls, calls);
   });
 }

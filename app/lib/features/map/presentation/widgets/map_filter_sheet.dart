@@ -28,6 +28,10 @@ class _MapFilterSheetState extends ConsumerState<MapFilterSheet> {
   bool _locating = false;
   String? _locationError;
 
+  /// Konum panel her açıldığında ilk mesafe seçiminde tazelenir; önceki
+  /// oturumdan kalan konum, kullanıcı yer değiştirdiyse yanlış olur.
+  bool _locatedNow = false;
+
   Future<void> _selectRadius(int? km) async {
     if (_locating) return;
     if (km == null) {
@@ -37,7 +41,7 @@ class _MapFilterSheetState extends ConsumerState<MapFilterSheet> {
       });
       return;
     }
-    if (_draft.location != null) {
+    if (_locatedNow && _draft.location != null) {
       setState(() => _draft = _draft.copyWith(radiusKm: km));
       return;
     }
@@ -52,6 +56,7 @@ class _MapFilterSheetState extends ConsumerState<MapFilterSheet> {
         if (here == null) {
           _locationError = 'Konum alınamadı. Konum iznini ve cihazının konum ayarını kontrol et.';
         } else {
+          _locatedNow = true;
           _draft = _draft.copyWith(radiusKm: km, location: here);
         }
       });
