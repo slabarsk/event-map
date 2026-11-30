@@ -160,6 +160,29 @@ void main() {
     });
   });
 
+  test('MapFilters değerce karşılaştırılır; kategori sırası önemsizdir', () {
+    const a = MapFilters(
+      date: MapDateFilter.tonight,
+      categories: {'concert', 'theatre'},
+      maxPrice: 250,
+      radiusKm: 5,
+      location: LatLng(38.43, 27.14),
+    );
+    const b = MapFilters(
+      date: MapDateFilter.tonight,
+      categories: {'theatre', 'concert'},
+      maxPrice: 250,
+      radiusKm: 5,
+      location: LatLng(38.43, 27.14),
+    );
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a == a.copyWith(radiusKm: 10), isFalse);
+    expect(a == a.copyWith(categories: {'concert'}), isFalse);
+    expect(a.activeCount, 4);
+    expect(a.selectionCount, 5);
+  });
+
   group('Pin kümeleme', () {
     final groups = [
       VenueGroup([_event('a')]),

@@ -67,11 +67,7 @@ class EventMapPreview extends ConsumerWidget {
                   child: ExcludeSemantics(
                     child: EventMapView(
                       // Veri yüklenince kamera gerçek mekânlara oturur.
-                      key: ValueKey(
-                        points
-                            .map((p) => '${p.latitude},${p.longitude}')
-                            .join(';'),
-                      ),
+                      key: ValueKey(Object.hashAll(points)),
                       groups: groups,
                       fit: fit,
                       showTiles: showTiles,

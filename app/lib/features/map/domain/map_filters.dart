@@ -32,11 +32,37 @@ class MapFilters {
   final int? radiusKm;
   final LatLng? location;
 
+  /// Aynı seçim yeniden uygulanınca sağlayıcılar tetiklenmez, RPC tekrar gitmez.
+  @override
+  bool operator ==(Object other) =>
+      other is MapFilters &&
+      other.date == date &&
+      other.categories.length == categories.length &&
+      other.categories.containsAll(categories) &&
+      other.freeOnly == freeOnly &&
+      other.maxPrice == maxPrice &&
+      other.radiusKm == radiusKm &&
+      other.location == location;
+
+  @override
+  int get hashCode => Object.hash(
+    date,
+    Object.hashAllUnordered(categories),
+    freeOnly,
+    maxPrice,
+    radiusKm,
+    location,
+  );
+
   int get activeCount =>
       (date == MapDateFilter.upcoming ? 0 : 1) +
       (categories.isEmpty ? 0 : 1) +
       (freeOnly || maxPrice != null ? 1 : 0) +
       (radiusKm == null ? 0 : 1);
+
+  /// Kullanıcının gördüğü seçim sayısı: her kategori ayrı sayılır.
+  int get selectionCount =>
+      activeCount - (categories.isEmpty ? 0 : 1) + categories.length;
 
   MapFilters copyWith({
     MapDateFilter? date,

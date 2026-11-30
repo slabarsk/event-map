@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../application/events_providers.dart';
+import '../../reminders/application/reminders_provider.dart';
+import '../../reminders/domain/reminder_timing.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../../saved/application/saved_providers.dart';
 import '../domain/event.dart';
 import '../domain/event_format.dart';
@@ -104,12 +108,16 @@ class EventCard extends StatelessWidget {
     required this.event,
     required this.now,
     this.showVenue = false,
+    this.footer,
   });
   final MapEvent event;
   final DateTime now;
 
   /// Mekân sayfası dışındaki listelerde (arama, kayıtlı) mekân adı da yazılır.
   final bool showVenue;
+
+  /// Alt satırın sağında, etkinliğe ait ek eylem (ör. kayıtlıda hatırlatıcı).
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -168,27 +176,34 @@ class EventCard extends StatelessWidget {
             Text(d, style: text.bodyMedium),
           ],
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (EventFormat.showsPrice(event))
-                Text(
-                  EventFormat.price(event),
-                  style: text.titleSmall?.copyWith(
-                    color: event.isFree ? AppColors.success : AppColors.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (EventFormat.showsPrice(event)) PriceTag(event: event),
+                    if (badge != null)
+                      PriceBadge(label: badge, status: event.priceStatus),
+                    if (registration != null)
+                      RegistrationBadge(label: registration),
+                    if (event.sourceCount > 1)
+                      Text(
+                        '${event.sourceCount} kaynak',
+                        style: text.labelSmall?.copyWith(
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
+                  ],
                 ),
-              if (badge != null)
-                PriceBadge(label: badge, status: event.priceStatus),
-              if (registration != null) RegistrationBadge(label: registration),
-              if (event.sourceCount > 1)
-                Text(
-                  '${event.sourceCount} kaynak',
-                  style: text.labelSmall?.copyWith(color: AppColors.inkSoft),
-                ),
+              ),
+              if (footer case final footer?) ...[
+                const SizedBox(width: 8),
+                footer,
+              ],
             ],
           ),
         ],
@@ -216,16 +231,60 @@ class SaveEventButton extends ConsumerWidget {
           final nowSaved = await ref
               .read(savedIdsProvider.notifier)
               .toggle(event);
-          if (context.mounted) {
-            showMessage(
-              context,
-              nowSaved ? 'Kaydedildi' : 'Kayıttan çıkarıldı',
-            );
+          if (!context.mounted) return;
+          if (!nowSaved) {
+            // Hesaptaki hatırlatıcı satırla birlikte silindi; cihazdaki de
+            // iptal edilir.
+            await ref.read(remindersProvider.notifier).forget(event.id);
+            if (context.mounted) showMessage(context, 'Kayıttan çıkarıldı');
+            return;
+          }
+          if (ReminderTiming.canRemind(event, ref.read(clockProvider)())) {
+            await ReminderSheet.offer(context, event);
+          } else {
+            showMessage(context, 'Kaydedildi');
           }
         } catch (e) {
           if (context.mounted) showMessage(context, '$e', error: true);
         }
       },
+    );
+  }
+}
+
+/// Fiyat etiketi: ücretsizse yeşil, fiyat varsa koyu, bilinmiyorsa gri.
+class PriceTag extends StatelessWidget {
+  const PriceTag({super.key, required this.event});
+  final MapEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final unknown =
+        event.priceStatus == PriceStatus.unknown ||
+        (event.priceMin == null && event.priceMax == null);
+    final (icon, color) = event.isFree
+        ? (Icons.local_activity_rounded, AppColors.success)
+        : unknown
+        ? (Icons.help_outline_rounded, AppColors.inkSoft)
+        : (Icons.local_activity_outlined, AppColors.ink);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: event.isFree ? 0.14 : 0.07),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 5),
+          Text(
+            EventFormat.price(event),
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: color, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
     );
   }
 }

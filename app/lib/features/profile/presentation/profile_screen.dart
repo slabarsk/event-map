@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalog.dart';
 import '../../../core/router/app_router.dart';
+import 'settings_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
@@ -82,7 +83,11 @@ class ProfileScreen extends ConsumerWidget {
                                   .map((c) => c.label)
                                   .take(3)
                                   .join(', '),
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(
+                                Routes.settingsSection(
+                                  SettingsSection.interests,
+                                ),
+                              ),
                             ),
                             const Divider(indent: 64),
                             _Tile(
@@ -90,7 +95,11 @@ class ProfileScreen extends ConsumerWidget {
                               title: 'Bölge ve mesafe',
                               value:
                                   '${prefs.district ?? 'Konumuma göre'} · ${prefs.radiusKm} km',
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(
+                                Routes.settingsSection(
+                                  SettingsSection.location,
+                                ),
+                              ),
                             ),
                             const Divider(indent: 64),
                             _Tile(
@@ -99,7 +108,9 @@ class ProfileScreen extends ConsumerWidget {
                               value: prefs.freeOnly
                                   ? 'Yalnızca ücretsiz'
                                   : Catalog.priceCapLabel(prefs.maxPrice),
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(
+                                Routes.settingsSection(SettingsSection.budget),
+                              ),
                             ),
                             const Divider(indent: 64),
                             _Tile(
@@ -109,7 +120,7 @@ class ProfileScreen extends ConsumerWidget {
                                 if (prefs.notifyWeekend) 'Hafta sonu',
                                 if (prefs.notifyNearby) 'Yakınımda',
                               ].join(', ').ifEmpty('Kapalı'),
-                              onTap: () => context.push(Routes.settings),
+                              onTap: () => context.push(Routes.notifications),
                             ),
                           ],
                         ],
@@ -283,7 +294,17 @@ class _ProfileHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          RoleBadge(role: user.role, dense: true),
+                          // Konum, rol etiketinin yanında hep aynı satırda;
+                          // sığmazsa alt satıra inmek yerine "…" ile kısalır.
+                          Row(
+                            children: [
+                              RoleBadge(role: user.role, dense: true),
+                              if (subtitle.isNotEmpty) ...[
+                                const SizedBox(width: 6),
+                                Flexible(child: _LocationTag(subtitle)),
+                              ],
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -329,23 +350,6 @@ class _ProfileHeader extends StatelessWidget {
                     ],
                   ],
                 ),
-                if (subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.place_rounded,
-                        size: 16,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        subtitle,
-                        style: text.bodyMedium?.copyWith(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
@@ -353,6 +357,41 @@ class _ProfileHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rol etiketiyle aynı boyda, başlık degradesi üzerinde yarı saydam konum.
+class _LocationTag extends StatelessWidget {
+  const _LocationTag(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.22),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(
+        color: Colors.white.withValues(alpha: 0.6),
+        width: 1.2,
+      ),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.place_rounded, size: 14, color: Colors.white),
+        const SizedBox(width: 3),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 extension on String {

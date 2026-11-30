@@ -18,6 +18,7 @@ import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/organizer/presentation/submit_event_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -36,6 +37,12 @@ abstract final class Routes {
   static const map = '/map';
   static const profile = '/profile';
   static const settings = '/profile/settings';
+  static String settingsSection(SettingsSection section) =>
+      switch (section.slug) {
+        null => settings,
+        final slug => '$settings?bolum=$slug',
+      };
+  static const notifications = '/notifications';
   static const saved = '/saved';
   static const submitEvent = '/organizer/new';
   static String search([String? query]) => query == null
@@ -122,9 +129,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SubmitEventScreen(),
       ),
       GoRoute(
+        path: Routes.notifications,
+        builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
         path: Routes.settings,
         builder: (_, s) => SettingsScreen(
           fromOnboarding: s.uri.queryParameters['from'] == 'onboarding',
+          section: SettingsSection.fromSlug(s.uri.queryParameters['bolum']),
         ),
       ),
       GoRoute(

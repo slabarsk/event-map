@@ -16,6 +16,8 @@ import 'widgets/map_filter_sheet.dart';
 
 export 'widgets/event_map_view.dart' show izmirCenter;
 
+const _initialZoom = 12.0;
+
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, this.showTiles = true});
   final bool showTiles;
@@ -59,6 +61,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  void _resetCamera() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _map.move(izmirCenter, _initialZoom);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final groups = ref.watch(venueGroupsProvider);
@@ -83,6 +91,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _map.fitCamera(fit);
         });
+      }
+    });
+
+    // Filtre ve arama tamamen kalkınca kamera önceki dar kadrajda kalmaz.
+    ref.listen(mapFiltersProvider, (previous, next) {
+      if ((previous?.activeCount ?? 0) > 0 &&
+          next.activeCount == 0 &&
+          ref.read(mapSearchProvider) == null) {
+        _resetCamera();
+      }
+    });
+    ref.listen(mapSearchProvider, (previous, next) {
+      if (previous != null &&
+          next == null &&
+          ref.read(mapFiltersProvider).activeCount == 0) {
+        _resetCamera();
       }
     });
 
@@ -114,39 +138,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       children: [
                         Expanded(child: _HeaderCard(groups: groups)),
                         const SizedBox(width: 10),
-                        GlassIconButton(
-                          icon: Icons.center_focus_strong_rounded,
-                          tooltip: 'Şehir merkezine dön',
-                          onPressed: () => _map.move(izmirCenter, 12),
-                        ),
+                        _FilterButton(count: filters.selectionCount),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        FilledButton.icon(
-                          key: const ValueKey('open-map-filters'),
-                          onPressed: () => MapFilterSheet.show(context),
-                          icon: const Icon(Icons.tune_rounded, size: 18),
-                          label: Text(
-                            filters.activeCount == 0
-                                ? 'Filtreler'
-                                : 'Filtreler · ${filters.activeCount}',
-                          ),
-                        ),
-                        if (filters.activeCount > 0) ...[
-                          ActionChip(
-                            avatar: const Icon(Icons.close_rounded, size: 16),
-                            label: const Text('Sıfırla'),
-                            onPressed: () =>
-                                ref.read(mapFiltersProvider.notifier).clear(),
-                          ),
-                        ],
-                      ],
-                    ),
+                    if (filters.activeCount > 0) ...[
+                      const SizedBox(height: 10),
+                      _ActiveFilters(filters: filters),
+                    ],
                   ],
                 ),
               ),
@@ -185,6 +183,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           child: Column(
             children: [
               GlassIconButton(
+                icon: Icons.center_focus_strong_rounded,
+                tooltip: 'Şehir merkezine dön',
+                onPressed: () => _map.move(izmirCenter, _initialZoom),
+              ),
+              const SizedBox(height: 10),
+              GlassIconButton(
                 icon: Icons.add_rounded,
                 tooltip: 'Yakınlaştır',
                 onPressed: () => _zoomBy(1),
@@ -221,7 +225,6 @@ class _HeaderCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final search = ref.watch(mapSearchProvider);
-    final filters = ref.watch(mapFiltersProvider);
     final text = Theme.of(context).textTheme;
     final subtitle = switch (groups) {
       AsyncData(:final value) when value.isEmpty => 'Etkinlik bulunamadı',
@@ -230,16 +233,8 @@ class _HeaderCard extends ConsumerWidget {
       AsyncError(:final error) => error.toString(),
       _ => 'Etkinlikler yükleniyor…',
     };
-    final labels = [
-      if (search != null) ...search.labels,
-      if (filters.date != MapDateFilter.upcoming) filters.date.label,
-      for (final category in filters.categories)
-        eventCategoryOf(category).label,
-      if (filters.freeOnly) 'Ücretsiz',
-      if (!filters.freeOnly && filters.maxPrice != null)
-        '${filters.maxPrice} ₺ ve altı',
-      if (filters.radiusKm != null) '${filters.radiusKm} km',
-    ];
+    // Elle seçilen filtreler kartın altında çip olarak gösterilir.
+    final labels = search?.labels ?? const <String>[];
     return GlassCard(
       radius: 24,
       opacity: 0.9,
@@ -309,4 +304,185 @@ class _HeaderCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Başlık kartının yanında yuvarlak filtre butonu; etkin filtre sayısı rozette.
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: count == 0 ? 'Filtreler' : 'Filtreler ($count etkin)',
+    child: Material(
+      color: AppColors.coral,
+      elevation: 6,
+      shadowColor: AppColors.coral.withValues(alpha: 0.45),
+      shape: const CircleBorder(
+        side: BorderSide(color: Colors.white, width: 2),
+      ),
+      child: InkWell(
+        key: const ValueKey('open-map-filters'),
+        customBorder: const CircleBorder(),
+        onTap: () => MapFilterSheet.show(context),
+        child: SizedBox.square(
+          dimension: 56,
+          child: Center(
+            child: Badge(
+              isLabelVisible: count > 0,
+              backgroundColor: AppColors.ink,
+              offset: const Offset(10, -10),
+              label: Text('$count'),
+              child: const Icon(Icons.tune_rounded, color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Etkin filtreler: her çipe dokununca yalnızca o filtre kalkar.
+class _ActiveFilters extends ConsumerWidget {
+  const _ActiveFilters({required this.filters});
+  final MapFilters filters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(mapFiltersProvider.notifier);
+    final chips = <(IconData, Color, String, MapFilters)>[
+      if (filters.date != MapDateFilter.upcoming)
+        (
+          Icons.event_rounded,
+          AppColors.plum,
+          filters.date.label,
+          filters.copyWith(date: MapDateFilter.upcoming),
+        ),
+      for (final id in filters.categories)
+        (
+          eventCategoryOf(id).icon,
+          eventCategoryOf(id).color,
+          eventCategoryOf(id).label,
+          filters.copyWith(categories: {...filters.categories}..remove(id)),
+        ),
+      if (filters.freeOnly)
+        (
+          Icons.money_off_rounded,
+          AppColors.success,
+          'Ücretsiz',
+          filters.copyWith(freeOnly: false, clearPrice: true),
+        )
+      else if (filters.maxPrice != null)
+        (
+          Icons.sell_rounded,
+          AppColors.amber,
+          '${filters.maxPrice} ₺ ve altı',
+          filters.copyWith(clearPrice: true),
+        ),
+      if (filters.radiusKm != null)
+        (
+          Icons.near_me_rounded,
+          AppColors.sky,
+          '${filters.radiusKm} km içinde',
+          filters.copyWith(clearRadius: true),
+        ),
+    ];
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        children: [
+          for (final (icon, color, label, without) in chips)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _RemovableChip(
+                icon: icon,
+                color: color,
+                label: label,
+                onRemove: () => notifier.apply(without),
+              ),
+            ),
+          if (chips.length > 1)
+            Material(
+              color: AppColors.ink,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                key: const ValueKey('clear-map-filters'),
+                customBorder: const StadiumBorder(),
+                onTap: notifier.clear,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 14),
+                  child: Center(
+                    child: Text(
+                      'Tümünü temizle',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RemovableChip extends StatelessWidget {
+  const _RemovableChip({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onRemove,
+  });
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '$label filtresini kaldır',
+    excludeSemantics: true,
+    child: Material(
+      color: Colors.white.withValues(alpha: 0.95),
+      elevation: 3,
+      shadowColor: Colors.black.withValues(alpha: 0.2),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onRemove,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 8, 0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.ink,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: AppColors.inkSoft,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
