@@ -109,7 +109,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Kayıttan çıkar'), findsWidgets);
-    expect(find.text('Hatırlatıcı ekle'), findsOneWidget);
+    // Hatırlatıcı etkinliğe ait: kartın içinde, fiyat etiketiyle aynı satırda.
+    expect(
+      find.descendant(
+        of: find.byType(EventCard),
+        matching: find.text('Hatırlat'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Etkinlik a'), findsNWidgets(2)); // kart + liste
     expect((await repo.ids()), {'a', 'b'});
   });

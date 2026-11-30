@@ -346,7 +346,8 @@ class _EventSummary extends StatelessWidget {
   }
 }
 
-/// Kayıtlı etkinlik kartının altında: kurulu hatırlatıcı ya da "ekle".
+/// Kayıtlı etkinlik kartının alt satırında: kurulu hatırlatıcının zamanı ya
+/// da "Hatırlat". Dokununca hatırlatıcı açılır.
 class ReminderChip extends ConsumerWidget {
   const ReminderChip({super.key, required this.event, required this.now});
   final MapEvent event;
@@ -358,19 +359,46 @@ class ReminderChip extends ConsumerWidget {
     if (at == null && !ReminderTiming.canRemind(event, now)) {
       return const SizedBox.shrink();
     }
-    return ActionChip(
-      key: ValueKey('reminder-chip-${event.id}'),
-      avatar: Icon(
-        at == null ? Icons.add_alarm_rounded : Icons.alarm_on_rounded,
-        size: 18,
-        color: AppColors.coral,
+    final set = at != null;
+    final label = set ? EventFormat.when(at, now: now) : 'Hatırlat';
+    return Semantics(
+      button: true,
+      label: set ? 'Hatırlatıcı: $label. Değiştir' : 'Hatırlatıcı ekle',
+      excludeSemantics: true,
+      child: Material(
+        key: ValueKey('reminder-chip-${event.id}'),
+        color: set ? AppColors.coralSoft : Colors.transparent,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: AppColors.coral.withValues(alpha: set ? 0 : 0.5),
+          ),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () => ReminderSheet.edit(context, event),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  set ? Icons.alarm_on_rounded : Icons.add_alarm_rounded,
+                  size: 16,
+                  color: AppColors.coral,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: AppColors.coralDeep,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      label: Text(
-        at == null
-            ? 'Hatırlatıcı ekle'
-            : 'Hatırlatıcı · ${EventFormat.when(at, now: now)}',
-      ),
-      onPressed: () => ReminderSheet.edit(context, event),
     );
   }
 }

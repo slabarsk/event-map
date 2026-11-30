@@ -94,13 +94,11 @@ class SavedScreen extends ConsumerWidget {
     final past = events.where(isPast).toList().reversed.toList();
     return [
       for (final e in upcoming) ...[
-        EventCard(event: e, now: now, showVenue: true),
-        Padding(
-          padding: const EdgeInsets.only(top: 6, left: 4),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: ReminderChip(event: e, now: now),
-          ),
+        EventCard(
+          event: e,
+          now: now,
+          showVenue: true,
+          footer: ReminderChip(event: e, now: now),
         ),
         const SizedBox(height: 12),
       ],
