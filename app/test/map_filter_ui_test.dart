@@ -97,6 +97,14 @@ Future<void> _pickRadiusAndApply(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// Yatay kayan çip satırında ekran dışındaki çipe önce kaydırılır.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 MapCamera _camera(WidgetTester tester) =>
     MapCamera.of(tester.element(find.byType(MarkerLayer).last));
 
@@ -128,7 +136,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(mapFiltersProvider).date, MapDateFilter.tomorrow);
     expect(container.read(mapFiltersProvider).categories, {'concert'});
-    expect(find.text('Filtreler · 2'), findsOneWidget);
+    expect(find.byTooltip('Filtreler (2 etkin)'), findsOneWidget);
+    expect(find.text('Yarın'), findsOneWidget);
+    expect(find.text('Konser'), findsOneWidget);
     await _openFilters(tester);
     expect(
       tester
@@ -138,8 +148,7 @@ void main() {
     );
     await tester.tap(find.byTooltip('Kapat'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ActionChip, 'Sıfırla'));
-    await tester.pumpAndSettle();
+    await _tapVisible(tester, find.byKey(const ValueKey('clear-map-filters')));
     expect(container.read(mapFiltersProvider).activeCount, 0);
     expect(tester.takeException(), isNull);
   });
@@ -325,7 +334,8 @@ void main() {
     expect(_camera(tester).center, izmirCenter);
     await _pickRadiusAndApply(tester, '2 km');
     expect(_camera(tester).zoom, greaterThan(12));
-    await tester.tap(find.widgetWithText(ActionChip, 'Sıfırla'));
+    // Tek filtre çipine dokunmak o filtreyi kaldırır.
+    await tester.tap(find.text('2 km içinde'));
     await tester.pumpAndSettle();
     expect(_camera(tester).center, izmirCenter);
     expect(_camera(tester).zoom, 12);
@@ -343,5 +353,35 @@ void main() {
     notifier.apply(const MapFilters(categories: {'theatre', 'concert'}));
     await tester.pumpAndSettle();
     expect(repository.calls, calls);
+  });
+
+  testWidgets('etkin filtre çipi yalnızca kendi filtresini kaldırır', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    container
+        .read(mapFiltersProvider.notifier)
+        .apply(
+          const MapFilters(
+            date: MapDateFilter.tomorrow,
+            categories: {'concert', 'theatre'},
+            freeOnly: true,
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Filtreler (4 etkin)'), findsOneWidget);
+    await _tapVisible(tester, find.text('Tiyatro'));
+    var filters = container.read(mapFiltersProvider);
+    expect(filters.categories, {'concert'});
+    expect(filters.date, MapDateFilter.tomorrow);
+    expect(filters.freeOnly, isTrue);
+    await _tapVisible(tester, find.text('Ücretsiz'));
+    filters = container.read(mapFiltersProvider);
+    expect(filters.freeOnly, isFalse);
+    expect(filters.activeCount, 2);
+    expect(find.byKey(const ValueKey('clear-map-filters')), findsOneWidget);
+    await _tapVisible(tester, find.byKey(const ValueKey('clear-map-filters')));
+    expect(container.read(mapFiltersProvider).activeCount, 0);
+    expect(find.byTooltip('Filtreler'), findsOneWidget);
   });
 }

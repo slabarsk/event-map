@@ -60,6 +60,10 @@ class MapFilters {
       (freeOnly || maxPrice != null ? 1 : 0) +
       (radiusKm == null ? 0 : 1);
 
+  /// Kullanıcının gördüğü seçim sayısı: her kategori ayrı sayılır.
+  int get selectionCount =>
+      activeCount - (categories.isEmpty ? 0 : 1) + categories.length;
+
   MapFilters copyWith({
     MapDateFilter? date,
     Set<String>? categories,

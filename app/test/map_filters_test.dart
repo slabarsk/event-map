@@ -179,6 +179,8 @@ void main() {
     expect(a.hashCode, b.hashCode);
     expect(a == a.copyWith(radiusKm: 10), isFalse);
     expect(a == a.copyWith(categories: {'concert'}), isFalse);
+    expect(a.activeCount, 4);
+    expect(a.selectionCount, 5);
   });
 
   group('Pin kümeleme', () {
