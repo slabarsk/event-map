@@ -294,13 +294,15 @@ class _ProfileHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          // Konum, rol etiketinin yanında aynı satırda durur.
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
+                          // Konum, rol etiketinin yanında hep aynı satırda;
+                          // sığmazsa alt satıra inmek yerine "…" ile kısalır.
+                          Row(
                             children: [
                               RoleBadge(role: user.role, dense: true),
-                              if (subtitle.isNotEmpty) _LocationTag(subtitle),
+                              if (subtitle.isNotEmpty) ...[
+                                const SizedBox(width: 6),
+                                Flexible(child: _LocationTag(subtitle)),
+                              ],
                             ],
                           ),
                         ],
@@ -364,7 +366,7 @@ class _LocationTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    padding: const EdgeInsets.fromLTRB(8, 6, 10, 6),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.22),
       borderRadius: BorderRadius.circular(999),
@@ -377,7 +379,7 @@ class _LocationTag extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(Icons.place_rounded, size: 14, color: Colors.white),
-        const SizedBox(width: 4),
+        const SizedBox(width: 3),
         Flexible(
           child: Text(
             label,
