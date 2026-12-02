@@ -8,6 +8,7 @@ import '../../features/admin/presentation/admin_shell.dart';
 import '../../features/admin/presentation/application_detail_screen.dart';
 import '../../features/admin/presentation/applications_screen.dart';
 import '../../features/admin/presentation/event_reviews_screen.dart';
+import '../../features/admin/presentation/users_screen.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/presentation/consent_screen.dart';
@@ -56,6 +57,7 @@ abstract final class Routes {
       status == OrganizerStatus.pending ? admin : '$admin?durum=${status.name}';
   static String adminApplication(String id) => '$admin/applications/$id';
   static const adminEvents = '/admin/events';
+  static const adminUsers = '/admin/users';
 }
 
 /// Testlerde admin-only derlemeyi taklit etmek için override edilir.
@@ -161,6 +163,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.adminEvents,
             pageBuilder: (_, _) =>
                 const NoTransitionPage(child: EventReviewsScreen()),
+          ),
+          GoRoute(
+            path: Routes.adminUsers,
+            pageBuilder: (_, _) => const NoTransitionPage(child: UsersScreen()),
           ),
           GoRoute(
             path: '/admin/applications/:id',

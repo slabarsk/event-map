@@ -238,7 +238,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 - [x] **Harita ve filtreler:** Tarih (bugün, bu akşam, yarın, hafta sonu), kategori, ücretsiz/fiyat, konuma göre mesafe. Pin kümeleme ve etkinlik detay kartı. Ana sayfada gerçek harita önizlemesi ve kategoriden filtreli haritaya geçiş.
 - [x] **"Near me tonight":** `nl-search` Edge Function'ı. Claude soruyu `{categories, max_price, time_window, near_me, radius_m}` JSON'una çevirir, bu JSON `events_near` RPC'sine gider. Saat dilimi `Europe/Istanbul`. "Tonight" şimdilik 17:00–03:00 (`filter.ts` içinde sabit; Stage 2 bulgularına göre güncellenir). Claude'a ulaşılamazsa kural tabanlı ayrıştırıcı devreye girer.
 - [x] **Başvuru ile katılım:** Ön kayıt ya da başvuru formuyla katılınan etkinlikler işaretlenir (`requires_registration`), uygulamada "Başvuru ile" etiketi çıkar ve bu etkinlikler için fiyat tahmini yapılmaz.
-- [x] **Yönetim paneli (web):** Admin, organizatör başvurularını onaylar ya da reddeder. Yalnızca panel içeren ayrı bir derleme GitHub Pages'te yayında; admin olmayan oturum kapatılır.
+- [x] **Yönetim paneli (web):** Admin, organizatör başvurularını onaylar ya da reddeder. Yalnızca panel içeren ayrı bir derleme GitHub Pages'te yayında; admin olmayan oturum kapatılır. "Kullanıcılar" sayfası kayıtlı normal kullanıcıları (ad, e-posta, kayıt tarihi, onboarding durumu) listeler; veri `admin_list_users` RPC'siyle, tercihler ve konum olmadan gelir.
 - [x] **Organizatör paneli** (etkinlik gönder, yayın için admin onayı) ve **kayıtlı etkinlikler**. Organizatör kayıtlı mekânı seçer ya da yeni mekânı haritada işaretler; admin panelde "Etkinlik onayları" ile yayınlar ya da gerekçeyle reddeder.
 
 **Göster:** Midterm demosu, Demo Day a) ve b) senaryolarının ilk hali.

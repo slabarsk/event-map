@@ -3,8 +3,10 @@ import 'package:event_map/core/theme/app_theme.dart';
 import 'package:event_map/features/admin/application/admin_providers.dart';
 import 'package:event_map/features/admin/data/admin_repository.dart';
 import 'package:event_map/features/admin/presentation/admin_login_screen.dart';
+import 'package:event_map/features/admin/domain/admin_user.dart';
 import 'package:event_map/features/admin/presentation/applications_screen.dart';
 import 'package:event_map/features/admin/presentation/application_detail_screen.dart';
+import 'package:event_map/features/admin/presentation/users_screen.dart';
 import 'package:event_map/features/auth/application/auth_controller.dart';
 import 'package:event_map/features/auth/data/auth_repository.dart';
 import 'package:event_map/features/auth/domain/app_user.dart';
@@ -47,19 +49,22 @@ class _Harness {
     AppUser? user,
     bool loggedIn = true,
     this.adminOnly = false,
-  }) : repo = DemoAdminRepository(),
+    DemoAdminRepository? repo,
+    this.size = const Size(1280, 900),
+  }) : repo = repo ?? DemoAdminRepository(),
        auth = _FakeAuth(loggedIn ? user ?? _user(UserRole.admin) : null);
 
   final WidgetTester tester;
   final DemoAdminRepository repo;
   final _FakeAuth auth;
   final bool adminOnly;
+  final Size size;
   late final ProviderContainer container;
 
   GoRouter get router => container.read(routerProvider);
 
   Future<void> pump(String location) async {
-    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     container = ProviderContainer(
       overrides: [
@@ -277,4 +282,172 @@ void main() {
       expect(find.text('Başvuru bulunamadı'), findsOneWidget);
     });
   });
+
+  group('kullanıcılar', () {
+    testWidgets('admin kayıtlı kullanıcıları listeler', (tester) async {
+      final h = _Harness(tester);
+      await h.pump(Routes.adminUsers);
+
+      expect(find.byType(UsersScreen), findsOneWidget);
+      expect(find.text('Zeynep Aydın'), findsOneWidget);
+      expect(find.text('zeynep@ornek.test'), findsOneWidget);
+      expect(find.text('Can Öztürk'), findsOneWidget);
+      // Adı olmayan hesap e-postasıyla tanınır.
+      expect(find.text('İsim girilmemiş'), findsOneWidget);
+      expect(find.text('misafir@ornek.test'), findsOneWidget);
+      expect(find.text('28 Kas 2026, 19:10'), findsOneWidget);
+      expect(find.text('3 kullanıcı'), findsOneWidget);
+      // Onboarding'i bitirenler ve bitirmeyenler ayrı etiketlenir.
+      expect(find.text('Tamamlandı'), findsNWidgets(2));
+      expect(find.text('Bekliyor'), findsOneWidget);
+    });
+
+    testWidgets('yan menüden Kullanıcılar sayfasına geçilir', (tester) async {
+      final h = _Harness(tester);
+      await h.pump(Routes.admin);
+
+      await tester.tap(find.text('Kullanıcılar'));
+      await tester.pumpAndSettle();
+
+      expect(h.location, Routes.adminUsers);
+      expect(find.byType(UsersScreen), findsOneWidget);
+    });
+
+    testWidgets('arama ad ve e-postaya göre süzer', (tester) async {
+      final h = _Harness(tester);
+      await h.pump(Routes.adminUsers);
+
+      await tester.enterText(find.byKey(const ValueKey('users-search')), 'zey');
+      await tester.pumpAndSettle();
+      expect(find.text('Zeynep Aydın'), findsOneWidget);
+      expect(find.text('Can Öztürk'), findsNothing);
+      expect(find.text('1 eşleşme'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('users-search')),
+        'MISAFIR@',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('misafir@ornek.test'), findsOneWidget);
+      expect(find.text('Zeynep Aydın'), findsNothing);
+
+      await tester.enterText(find.byKey(const ValueKey('users-search')), 'yok');
+      await tester.pumpAndSettle();
+      expect(find.text('Aramayla eşleşen kullanıcı yok'), findsOneWidget);
+    });
+
+    testWidgets('kullanıcı yoksa boş durum gösterilir', (tester) async {
+      final h = _Harness(
+        tester,
+        repo: _StubUsersRepository(const AdminUsers(items: [], total: 0)),
+      );
+      await h.pump(Routes.adminUsers);
+      expect(find.text('Henüz kayıtlı kullanıcı yok'), findsOneWidget);
+    });
+
+    testWidgets('sunucu sınırı uygulandıysa toplam sayı belirtilir', (
+      tester,
+    ) async {
+      final h = _Harness(
+        tester,
+        repo: _StubUsersRepository(
+          AdminUsers(
+            items: [
+              AdminUser(
+                id: 'x',
+                fullName: 'Ada Lovelace',
+                email: 'ada@ornek.test',
+                onboardingCompleted: true,
+                createdAt: DateTime(2026, 11, 1),
+              ),
+            ],
+            total: 1234,
+          ),
+        ),
+      );
+      await h.pump(Routes.adminUsers);
+      expect(
+        find.text('Toplam 1234 kullanıcı, en yeni 1 tanesi gösteriliyor'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('yükleme hatası mesajla ve tekrar dene ile gösterilir', (
+      tester,
+    ) async {
+      final repo = _StubUsersRepository.failing(
+        const AdminFailure('Bu işlem için admin yetkisi gerekiyor.'),
+      );
+      final h = _Harness(tester, repo: repo);
+      await h.pump(Routes.adminUsers);
+
+      expect(find.text('Kullanıcılar yüklenemedi'), findsOneWidget);
+      expect(
+        find.text('Bu işlem için admin yetkisi gerekiyor.'),
+        findsOneWidget,
+      );
+
+      // Sunucu düzelince "Tekrar dene" listeyi getirir.
+      repo.failure = null;
+      repo.result = const AdminUsers(items: [], total: 0);
+      await tester.tap(find.text('Tekrar dene'));
+      await tester.pumpAndSettle();
+      expect(find.text('Henüz kayıtlı kullanıcı yok'), findsOneWidget);
+    });
+
+    testWidgets('normal kullanıcı ve organizatör sayfayı açamaz', (
+      tester,
+    ) async {
+      for (final role in [UserRole.user, UserRole.organizer]) {
+        final h = _Harness(tester, user: _user(role));
+        await h.pump(Routes.adminUsers);
+        expect(find.byType(UsersScreen), findsNothing, reason: role.name);
+        expect(h.location, Routes.home, reason: role.name);
+      }
+    });
+
+    testWidgets('giriş yapmamış kullanıcı admin girişine yönlenir', (
+      tester,
+    ) async {
+      final h = _Harness(tester, loggedIn: false);
+      await h.pump(Routes.adminUsers);
+      expect(find.byType(UsersScreen), findsNothing);
+      expect(h.location, Routes.adminLogin);
+    });
+
+    testWidgets('telefon genişliğinde menü sığar ve sayfa açılır', (
+      tester,
+    ) async {
+      final h = _Harness(tester, size: const Size(390, 844));
+      await h.pump(Routes.admin);
+      // Aktif menü etiketini gösterir, diğerleri simge olarak kalır.
+      expect(find.text('Başvurular'), findsOneWidget);
+      expect(find.text('Kullanıcılar'), findsNothing);
+
+      await tester.tap(find.byTooltip('Kullanıcılar'));
+      await tester.pumpAndSettle();
+
+      expect(h.location, Routes.adminUsers);
+      expect(find.text('zeynep@ornek.test'), findsOneWidget);
+      expect(find.text('Kullanıcılar'), findsOneWidget);
+      expect(find.text('Başvurular'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+/// Kullanıcı listesini sabit bir sonuçla ya da hatayla döndüren repository.
+class _StubUsersRepository extends DemoAdminRepository {
+  _StubUsersRepository(AdminUsers this.result) : failure = null;
+  _StubUsersRepository.failing(AdminFailure this.failure) : result = null;
+
+  AdminUsers? result;
+  AdminFailure? failure;
+
+  @override
+  Future<AdminUsers> users() async {
+    final f = failure;
+    if (f != null) throw f;
+    return result!;
+  }
 }
