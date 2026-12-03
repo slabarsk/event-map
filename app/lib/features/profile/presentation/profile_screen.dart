@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/catalog.dart';
 import '../../../core/router/app_router.dart';
+import 'delete_account_dialog.dart';
 import 'settings_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../auth/application/auth_controller.dart';
-import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
 import '../../home/presentation/home_screen.dart';
@@ -157,7 +157,7 @@ class ProfileScreen extends ConsumerWidget {
                             icon: Icons.delete_outline_rounded,
                             title: 'Hesabımı sil',
                             color: AppColors.error,
-                            onTap: () => _confirmDelete(context, ref),
+                            onTap: () => showDeleteAccountDialog(context),
                           ),
                         ],
                       ),
@@ -170,38 +170,6 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hesabını silmek istiyor musun?'),
-        content: const Text(
-          'Profilin, tercihlerin ve kayıtlı etkinliklerin kalıcı olarak silinir. Bu işlem geri alınamaz.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
-              minimumSize: const Size(0, 44),
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kalıcı olarak sil'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await ref.read(authControllerProvider.notifier).deleteAccount();
-    } on AuthFailure catch (e) {
-      if (context.mounted) showMessage(context, e.message, error: true);
-    }
   }
 }
 
