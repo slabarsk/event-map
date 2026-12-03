@@ -1,0 +1,1104 @@
+{
+ "date": "2026-12-03T19:33:24",
+ "label": "once-r2",
+ "limit": null,
+ "components": {
+  "price": {
+   "summary": {
+    "n": 37,
+    "answered": 34,
+    "mae_mid": 852.6323529411765,
+    "mape_mid": 0.3210826523815972,
+    "median_ape_mid": 0.21481138982005935,
+    "mid_in_range": 0.6216216216216216,
+    "overlap": 0.7567567567567568,
+    "width_ratio_est": 1.8901064604705502,
+    "width_ratio_true": 2.0274382232278905
+   },
+   "items": [
+    {
+     "id": "trio-vecando-konseri-11-28",
+     "error": "APIConnectionError: Connection error.",
+     "estimate": null,
+     "true": [
+      250.0,
+      250.0
+     ]
+    },
+    {
+     "id": "dogu-demirkol-stand-up-11-28",
+     "error": "APITimeoutError: Request timed out or interrupted. This could be due to a network timeout, dropped connection, or request cancellation. See https://docs.anthropic.com/en/api/errors#long-requests for more details.",
+     "estimate": null,
+     "true": [
+      1500.0,
+      3000.0
+     ]
+    },
+    {
+     "id": "shirley-valentine-sumru-yavrucuk-11-29",
+     "error": "APITimeoutError: Request timed out or interrupted. This could be due to a network timeout, dropped connection, or request cancellation. See https://docs.anthropic.com/en/api/errors#long-requests for more details.",
+     "estimate": null,
+     "true": [
+      1096.0,
+      2192.0
+     ]
+    },
+    {
+     "id": "balli-sut-12-01",
+     "title": "Ballı Süt",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1041.0,
+      2795.0
+     ]
+    },
+    {
+     "id": "pinar-fidan-stand-up-12-01",
+     "title": "Pınar Fidan Stand Up",
+     "estimate": [
+      1500.0,
+      2500.0
+     ],
+     "true": [
+      840.0,
+      1400.0
+     ]
+    },
+    {
+     "id": "bulasikcilar-12-02",
+     "title": "Bulaşıkçılar",
+     "estimate": [
+      1261.0,
+      1809.0
+     ],
+     "true": [
+      2000.0,
+      3500.0
+     ]
+    },
+    {
+     "id": "samanyolu-nu-bilir-misiniz-12-07",
+     "title": "Samanyolu'nu Bilir misiniz?",
+     "estimate": [
+      1260.0,
+      2250.0
+     ],
+     "true": [
+      1394.0,
+      1715.0
+     ]
+    },
+    {
+     "id": "evgeny-grinko-12-07",
+     "title": "Evgeny Grinko",
+     "estimate": [
+      1000.0,
+      3000.0
+     ],
+     "true": [
+      2250.0,
+      3750.0
+     ]
+    },
+    {
+     "id": "sesler-salih-bademci-12-08",
+     "title": "Sesler - Salih Bademci",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1100.0,
+      2000.0
+     ]
+    },
+    {
+     "id": "okan-cabalar-stand-up-12-13",
+     "title": "Okan Çabalar Stand Up",
+     "estimate": [
+      1200.0,
+      2200.0
+     ],
+     "true": [
+      1000.0,
+      1250.0
+     ]
+    },
+    {
+     "id": "profesyonel-12-13",
+     "title": "Profesyonel",
+     "estimate": [
+      1250.0,
+      2000.0
+     ],
+     "true": [
+      1500.0,
+      1500.0
+     ]
+    },
+    {
+     "id": "seda-yuz-stand-up-12-13",
+     "title": "Seda Yüz Stand Up",
+     "estimate": [
+      1120.0,
+      1680.0
+     ],
+     "true": [
+      952.0,
+      1344.0
+     ]
+    },
+    {
+     "id": "hadi-oldursene-canikom-12-15",
+     "title": "Hadi Öldürsene Canikom",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1118.0,
+      1958.0
+     ]
+    },
+    {
+     "id": "ozlem-kosif-hayatim-yanlis-anlama-12-16",
+     "title": "Özlem Kosif - Hayatım Yanlış Anlama",
+     "estimate": [
+      950.0,
+      1450.0
+     ],
+     "true": [
+      700.0,
+      850.0
+     ]
+    },
+    {
+     "id": "icimizdeki-seytan-12-16",
+     "title": "İçimizdeki Şeytan",
+     "estimate": [
+      720.0,
+      1500.0
+     ],
+     "true": [
+      858.0,
+      858.0
+     ]
+    },
+    {
+     "id": "ali-congun-adliye-cayi-stand-up-12-18",
+     "title": "Ali Congun - Adliye Çayı Stand Up",
+     "estimate": [
+      1250.0,
+      2300.0
+     ],
+     "true": [
+      1120.0,
+      1848.0
+     ]
+    },
+    {
+     "id": "anadolu-atesi-12-19",
+     "title": "Anadolu Ateşi",
+     "estimate": [
+      1200.0,
+      2000.0
+     ],
+     "true": [
+      2875.0,
+      4025.0
+     ]
+    },
+    {
+     "id": "fatih-erkoc-kerem-gorsev-jazz-project-12-27",
+     "title": "Fatih Erkoç & Kerem Görsev Jazz Project",
+     "estimate": [
+      500.0,
+      1500.0
+     ],
+     "true": [
+      1456.0,
+      4480.0
+     ]
+    },
+    {
+     "id": "ali-poyrazoglu-singir-singir-beyoglu-01-13",
+     "title": "Ali Poyrazoğlu 'Şıngır Şıngır Beyoğlu",
+     "estimate": [
+      1250.0,
+      2250.0
+     ],
+     "true": [
+      1250.0,
+      2750.0
+     ]
+    },
+    {
+     "id": "ozgur-turhan-yepyenisi-01-13",
+     "title": "Özgür Turhan - Yepyenisi",
+     "estimate": [
+      1000.0,
+      1700.0
+     ],
+     "true": [
+      1120.0,
+      1680.0
+     ]
+    },
+    {
+     "id": "demir-demirkan-seyyah-i-nagme-01-16",
+     "title": "Demir Demirkan: Seyyah-ı Nağme",
+     "estimate": [
+      1500.0,
+      3000.0
+     ],
+     "true": [
+      1000.0,
+      1500.0
+     ]
+    },
+    {
+     "id": "cok-guzel-hareketler-2-01-17",
+     "title": "Çok Güzel Hareketler 2",
+     "estimate": [
+      1250.0,
+      1850.0
+     ],
+     "true": [
+      1600.0,
+      3850.0
+     ]
+    },
+    {
+     "id": "ruh-okuzum-01-17",
+     "title": "Ruh Öküzüm",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1344.0,
+      1344.0
+     ]
+    },
+    {
+     "id": "dus-payi-01-23",
+     "title": "Düş Payı",
+     "estimate": [
+      1100.0,
+      1750.0
+     ],
+     "true": [
+      1096.0,
+      1754.0
+     ]
+    },
+    {
+     "id": "javadoff-we-don-t-say-i-love-you-01-23",
+     "title": "JAVADOFF - We Don't Say I Love You",
+     "estimate": [
+      1200.0,
+      3000.0
+     ],
+     "true": [
+      1440.0,
+      2300.0
+     ]
+    },
+    {
+     "id": "arctic-monkeys-tribute-01-23",
+     "title": "Arctic Monkeys Tribute",
+     "estimate": [
+      500.0,
+      1200.0
+     ],
+     "true": [
+      450.0,
+      800.0
+     ]
+    },
+    {
+     "id": "mechul-pasa-01-25",
+     "title": "Meçhul Paşa",
+     "estimate": [
+      1100.0,
+      1700.0
+     ],
+     "true": [
+      1096.0,
+      1754.0
+     ]
+    },
+    {
+     "id": "olu-ozanlar-dernegi-01-28",
+     "title": "Ölü Ozanlar Derneği",
+     "estimate": [
+      1096.0,
+      1754.0
+     ],
+     "true": [
+      1330.0,
+      1662.0
+     ]
+    },
+    {
+     "id": "morkomedyen-stand-up-01-29",
+     "title": "Morkomedyen Stand Up",
+     "estimate": [
+      1100.0,
+      1900.0
+     ],
+     "true": [
+      1499.0,
+      2299.0
+     ]
+    },
+    {
+     "id": "ceylan-ertem-sezen-aksu-tribute-yemekli--01-30",
+     "title": "Ceylan Ertem \"Sezen Aksu Tribute\" Yemekli Gala",
+     "estimate": [
+      1500.0,
+      3500.0
+     ],
+     "true": [
+      5600.0,
+      14000.0
+     ]
+    },
+    {
+     "id": "burak-yeter-02-06",
+     "title": "Burak Yeter",
+     "estimate": [
+      1300.0,
+      2500.0
+     ],
+     "true": [
+      1096.0,
+      15344.0
+     ]
+    },
+    {
+     "id": "alevli-gunler-02-10",
+     "title": "Alevli Günler",
+     "estimate": [
+      1250.0,
+      2750.0
+     ],
+     "true": [
+      1261.0,
+      2241.0
+     ]
+    },
+    {
+     "id": "nilgun-belgun-ask-ve-komedi-02-11",
+     "title": "Nilgün Belgün Aşk ve Komedi",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1250.0,
+      2750.0
+     ]
+    },
+    {
+     "id": "yan-rol-02-12",
+     "title": "Yan Rol",
+     "estimate": [
+      900.0,
+      1800.0
+     ],
+     "true": [
+      822.0,
+      1370.0
+     ]
+    },
+    {
+     "id": "haybeden-gercekustu-ask-02-14",
+     "title": "Haybeden Gerçeküstü Aşk",
+     "estimate": [
+      1100.0,
+      1950.0
+     ],
+     "true": [
+      720.0,
+      720.0
+     ]
+    },
+    {
+     "id": "kirli-sepeti-02-20",
+     "title": "Kirli Sepeti",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1100.0,
+      2000.0
+     ]
+    },
+    {
+     "id": "kac-baba-kac-02-24",
+     "title": "Kaç Baba Kaç",
+     "estimate": [
+      1100.0,
+      2300.0
+     ],
+     "true": [
+      1261.0,
+      1809.0
+     ]
+    }
+   ],
+   "usage": {
+    "api_calls": 34,
+    "cache_hits": 0,
+    "input_tokens": 31691,
+    "output_tokens": 6868
+   },
+   "seconds": 112.8
+  },
+  "dedup": {
+   "summary": {
+    "claude_all": {
+     "n": 53,
+     "tp": 31,
+     "fp": 0,
+     "fn": 0,
+     "tn": 22,
+     "errors": 1,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "claude_ambiguous": {
+     "n": 37,
+     "tp": 24,
+     "fp": 0,
+     "fn": 0,
+     "tn": 13,
+     "errors": 0,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "pipeline": {
+     "n": 53,
+     "tp": 25,
+     "fp": 2,
+     "fn": 6,
+     "tn": 20,
+     "errors": 0,
+     "accuracy": 0.8490566037735849,
+     "precision": 0.9259259259259259,
+     "recall": 0.8064516129032258,
+     "f1": 0.8620689655172414
+    },
+    "stages": {
+     "sql_reject": 13,
+     "auto": 3,
+     "claude": 37
+    },
+    "positives": 31,
+    "negatives": 22
+   },
+   "items": [
+    {
+     "id": "d01",
+     "same": true,
+     "title_sim": 0.014,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası 27 Kasım 2026 Konseri",
+     "b": "İDSO - Florian Uhlig"
+    },
+    {
+     "id": "d02",
+     "same": true,
+     "title_sim": 0.417,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Ballı Süt",
+     "b": "Ballı Süt - Tiyatro Oyunu"
+    },
+    {
+     "id": "d03",
+     "same": true,
+     "title_sim": 0.688,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Doğu Demirkol Stand Up",
+     "b": "Doğu Demirkol - Stand Up Gösterisi"
+    },
+    {
+     "id": "d04",
+     "same": true,
+     "title_sim": 0.5,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Evgeny Grinko",
+     "b": "Evgeny Grinko İzmir Konseri"
+    },
+    {
+     "id": "d05",
+     "same": true,
+     "title_sim": 0.182,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "TRIO VECANDO KONSERİ",
+     "b": "Can Çakmur, Veriko Tchumburidze ve Dorukhan Doruk Oda Müziği Konseri"
+    },
+    {
+     "id": "d06",
+     "same": true,
+     "title_sim": 0.562,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Shirley Valentine - Sumru Yavrucuk",
+     "b": "Shirley Valentine"
+    },
+    {
+     "id": "d07",
+     "same": true,
+     "title_sim": 0.5,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Fatih Erkoç & Kerem Görsev Jazz Project",
+     "b": "Fatih Erkoç - Kerem Görsev Trio Konseri"
+    },
+    {
+     "id": "d08",
+     "same": true,
+     "title_sim": 0.719,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "“MAZOWSZE” POLONYA DEVLET HALK ŞARKILARI VE DANSLARI TOPLULUĞU",
+     "b": "Mazowsze Polonya Halk Dansları Topluluğu"
+    },
+    {
+     "id": "d09",
+     "same": true,
+     "title_sim": 0.286,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Özlem Kosif - Hayatım Yanlış Anlama",
+     "b": "Özlem Kosif Stand Up"
+    },
+    {
+     "id": "d10",
+     "same": true,
+     "title_sim": 0.439,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "İçimizdeki Şeytan",
+     "b": "Sabahattin Ali'nin İçimizdeki Şeytan Oyunu"
+    },
+    {
+     "id": "d11",
+     "same": true,
+     "title_sim": 0.348,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Bornova Kent Söyleşileri: Dingin Sözler Avlusu'nda Bir Şair: Oğuz Tümbaş",
+     "b": "Şair Oğuz Tümbaş ile Söyleşi"
+    },
+    {
+     "id": "d12",
+     "same": true,
+     "title_sim": 0.372,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Sultan Nagihan ile Çocuklarla Ebru",
+     "b": "Çocuklarla Ebru Atölyesi"
+    },
+    {
+     "id": "d13",
+     "same": true,
+     "title_sim": 0.351,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "İzmir Oda Orkestrası Konseri",
+     "b": "Oscar Jockel & İzmir Oda Orkestrası - Mendelssohn İskoç"
+    },
+    {
+     "id": "d14",
+     "same": true,
+     "title_sim": 0.25,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Demir Demirkan: Seyyah-ı Nağme",
+     "b": "Demir Demirkan Akustik Konser"
+    },
+    {
+     "id": "d15",
+     "same": true,
+     "title_sim": 0.579,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Ceylan Ertem \"Sezen Aksu Tribute\" Yemekli Gala",
+     "b": "Ceylan Ertem - Sezen Aksu Şarkıları Gala Yemeği"
+    },
+    {
+     "id": "d16",
+     "same": true,
+     "title_sim": 0.676,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Çok Güzel Hareketler 2",
+     "b": "BKM Mutfak Çok Güzel Hareketler 2"
+    },
+    {
+     "id": "d17",
+     "same": true,
+     "title_sim": 0.7,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Ali Congun - Adliye Çayı Stand Up",
+     "b": "Ali Congun: Adliye Çayı"
+    },
+    {
+     "id": "d18",
+     "same": true,
+     "title_sim": 0.793,
+     "stage": "auto",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Arctic Monkeys Tribute",
+     "b": "Arctic Monkeys Tribute Night"
+    },
+    {
+     "id": "d19",
+     "same": true,
+     "title_sim": 0.464,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "\"YÜZEYİN ÖTESİ | BEYOND THE SURFACE\" Resim Sergisi",
+     "b": "Yüzeyin Ötesi Karma Resim Sergisi Açılışı"
+    },
+    {
+     "id": "d20",
+     "same": true,
+     "title_sim": 0.481,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Anadolu Ateşi",
+     "b": "Anadolu Ateşi Dans Gösterisi"
+    },
+    {
+     "id": "d21",
+     "same": true,
+     "title_sim": 0.667,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Burak Yeter",
+     "b": "Burak Yeter İzmir"
+    },
+    {
+     "id": "d22",
+     "same": true,
+     "title_sim": 0.387,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Morkomedyen Stand Up",
+     "b": "Morkomedyen - Murat Genç"
+    },
+    {
+     "id": "d23",
+     "same": true,
+     "title_sim": 0.605,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Hadi Öldürsene Canikom",
+     "b": "Aziz Nesin'den Hadi Öldürsene Canikom"
+    },
+    {
+     "id": "d24",
+     "same": true,
+     "title_sim": 0.245,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "JAVADOFF - We Don't Say I Love You",
+     "b": "Javadoff İlk Kez Türkiye'de"
+    },
+    {
+     "id": "d25",
+     "same": true,
+     "title_sim": 0.571,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Pınar Fidan Stand Up",
+     "b": "Pınar Fidan"
+    },
+    {
+     "id": "d26",
+     "same": true,
+     "title_sim": 0.3,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Kaç Baba Kaç",
+     "b": "Kaç Baba Kaç (It Runs in the Family)"
+    },
+    {
+     "id": "d27",
+     "same": true,
+     "title_sim": 0.011,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası 18 Aralık 2026 Konseri",
+     "b": "İDSO: Igor Pikayzen & Emin Güven Yaşlıçam"
+    },
+    {
+     "id": "d28",
+     "same": true,
+     "title_sim": 0.045,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Oda Orkestrası Konseri",
+     "b": "Beethoven Yaylı Çalgılar Dörtlüsü Serisi"
+    },
+    {
+     "id": "d29",
+     "same": true,
+     "title_sim": 0.35,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Sesler - Salih Bademci",
+     "b": "Sesler"
+    },
+    {
+     "id": "d30",
+     "same": true,
+     "title_sim": 0.162,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "Bir Sikkenin Yüzünde Amazonların İzinde",
+     "b": "Arkeolog Nur Kokum ile Amazonlar Söyleşisi"
+    },
+    {
+     "id": "d31",
+     "same": true,
+     "title_sim": 0.545,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Haybeden Gerçeküstü Aşk",
+     "b": "Sevgililer Günü Özel: Haybeden Gerçeküstü Aşk"
+    },
+    {
+     "id": "d32",
+     "same": false,
+     "title_sim": 0.195,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Oda Orkestrası Konseri",
+     "b": "TRIO VECANDO KONSERİ"
+    },
+    {
+     "id": "d33",
+     "same": false,
+     "title_sim": 0.608,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Ulusal Genç Solist Yarışması 2027 - Üniversite Kategorisi Finali",
+     "b": "Ulusal Genç Solist Yarışması 2027 - Genç Profesyonel Kategorisi Final Konseri"
+    },
+    {
+     "id": "d34",
+     "same": false,
+     "title_sim": 0.532,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Bornova Kent Söyleşileri: Oğuz Tümbaş",
+     "b": "Bornova Kent Söyleşileri: Ayşe Kulin"
+    },
+    {
+     "id": "d35",
+     "same": false,
+     "title_sim": 0.262,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Sultan Nagihan ile Çocuklarla Ebru",
+     "b": "Çocuklarla Origami"
+    },
+    {
+     "id": "d36",
+     "same": false,
+     "title_sim": 0.462,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Stand Up Gecesi: Pınar Fidan",
+     "b": "Stand Up Gecesi: Okan Çabalar"
+    },
+    {
+     "id": "d37",
+     "same": false,
+     "title_sim": 0.246,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası Konseri",
+     "b": "İzmir Devlet Opera ve Balesi: Carmen"
+    },
+    {
+     "id": "d38",
+     "same": false,
+     "title_sim": 0.242,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Arctic Monkeys Tribute",
+     "b": "Radiohead Tribute"
+    },
+    {
+     "id": "d39",
+     "same": false,
+     "title_sim": 0.304,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Caz Akşamları: Kerem Görsev Trio",
+     "b": "Caz Akşamları: İlhan Erşahin"
+    },
+    {
+     "id": "d40",
+     "same": false,
+     "title_sim": 0.341,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Film Gösterimi: Kuru Otlar Üstüne",
+     "b": "Film Gösterimi: Ahlat Ağacı"
+    },
+    {
+     "id": "d41",
+     "same": false,
+     "title_sim": 0.354,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "3. Uluslararası Seramiğin Genç İzleri Seramik Yarışması Sergisi",
+     "b": "Seramiğin Genç İzleri: Çömlek Atölyesi"
+    },
+    {
+     "id": "d42",
+     "same": false,
+     "title_sim": 0.215,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Yeni Yıl Konseri - İzmir Devlet Senfoni Orkestrası",
+     "b": "Yeni Yıl Konseri - Karşıyaka Belediyesi Gençlik Korosu"
+    },
+    {
+     "id": "d43",
+     "same": false,
+     "title_sim": 0.327,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Kitap Fuarı Açılış Töreni",
+     "b": "İzmir Kitap Fuarı Söyleşi: Zülfü Livaneli"
+    },
+    {
+     "id": "d44",
+     "same": false,
+     "title_sim": 0.759,
+     "stage": "auto",
+     "claude": null,
+     "pipeline": true,
+     "error": "ValidationError: 1 validation error for SameEvent\n  Invalid JSON: EOF while parsing a string at line 1 column 183 [type=json_invalid, input_value='{\"same_event\": false, \"r...farklı bir saatte (22:', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+     "a": "Doğu Demirkol Stand Up",
+     "b": "Doğu Demirkol Stand Up (2. Seans)"
+    },
+    {
+     "id": "d45",
+     "same": false,
+     "title_sim": 1.0,
+     "stage": "auto",
+     "claude": false,
+     "pipeline": true,
+     "error": null,
+     "a": "Pinokyo (Çocuk Oyunu)",
+     "b": "Pinokyo (Çocuk Oyunu)"
+    },
+    {
+     "id": "d46",
+     "same": false,
+     "title_sim": 0.342,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Kordon Sahne: Akustik Akşam",
+     "b": "Kordon Sahne: Elektro Gece"
+    },
+    {
+     "id": "d47",
+     "same": false,
+     "title_sim": 0.225,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Seda Yüz Stand Up",
+     "b": "Seda Yüz ile Doğaçlama Atölyesi"
+    },
+    {
+     "id": "d48",
+     "same": false,
+     "title_sim": 0.689,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası Gençlik Konseri",
+     "b": "İzmir Devlet Senfoni Orkestrası 11 Aralık 2026 Konseri"
+    },
+    {
+     "id": "d49",
+     "same": false,
+     "title_sim": 0.333,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Masal Saati: Keloğlan",
+     "b": "Masal Saati: Nasreddin Hoca"
+    },
+    {
+     "id": "d50",
+     "same": false,
+     "title_sim": 0.357,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Alevli Günler",
+     "b": "Alevli Geceler: Flamenko"
+    },
+    {
+     "id": "d51",
+     "same": false,
+     "title_sim": 0.061,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Premenopoz & Menopoz",
+     "b": "Kadın Sağlığı: Meme Kanserinde Erken Tanı"
+    },
+    {
+     "id": "d52",
+     "same": false,
+     "title_sim": 0.154,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Yan Rol",
+     "b": "Başrol"
+    },
+    {
+     "id": "d53",
+     "same": false,
+     "title_sim": 0.305,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Çağların İzinde – Heykel ve Rölyef Sergisi",
+     "b": "Çağların İzinde: Höyük Rehberli Turu"
+    }
+   ],
+   "usage": {
+    "api_calls": 52,
+    "cache_hits": 0,
+    "input_tokens": 15322,
+    "output_tokens": 7651
+   },
+   "seconds": 77.0
+  }
+ },
+ "model": "claude-haiku-5-5"
+}
