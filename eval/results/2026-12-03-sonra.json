@@ -1,0 +1,4451 @@
+{
+ "date": "2026-12-03T19:41:29",
+ "label": "sonra",
+ "limit": null,
+ "components": {
+  "extraction": {
+   "summary": {
+    "events": {
+     "tp": 33,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "fields": {
+     "title": {
+      "correct": 33,
+      "total": 33,
+      "accuracy": 1.0
+     },
+     "starts_at": {
+      "correct": 33,
+      "total": 33,
+      "accuracy": 1.0
+     },
+     "venue": {
+      "correct": 20,
+      "total": 20,
+      "accuracy": 1.0
+     },
+     "price": {
+      "correct": 33,
+      "total": 33,
+      "accuracy": 1.0
+     },
+     "is_free": {
+      "correct": 32,
+      "total": 33,
+      "accuracy": 0.9696969696969697
+     },
+     "requires_registration": {
+      "correct": 33,
+      "total": 33,
+      "accuracy": 1.0
+     },
+     "category": {
+      "correct": 33,
+      "total": 33,
+      "accuracy": 1.0
+     }
+    },
+    "pages": 32
+   },
+   "items": [
+    {
+     "id": "aassm-trio-vecando",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "TRIO VECANDO KONSERİ",
+       "starts_at": "2026-11-28T20:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": 250.0,
+       "price_max": 250.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-idso-27kasim",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "İzmir Devlet Senfoni Orkestrası 27 Kasım 2026 Konseri",
+       "starts_at": "2026-11-27T20:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": null,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-senfoni-dedektifleri",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Tolga Akın'la Müziğin Gizli Dünyası: Senfoni Dedektifleri İş Başında Müzik Atölyesi",
+       "starts_at": "2026-11-20T13:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": null,
+       "requires_registration": true,
+       "category": "family",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-yuzeyin-otesi",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "YÜZEYİN ÖTESİ | BEYOND THE SURFACE Resim Sergisi",
+       "starts_at": "2026-12-02T16:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "exhibition",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-genc-solist",
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       2,
+       2
+      ],
+      "starts_at": [
+       2,
+       2
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       2,
+       2
+      ],
+      "is_free": [
+       2,
+       2
+      ],
+      "requires_registration": [
+       2,
+       2
+      ],
+      "category": [
+       2,
+       2
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Ulusal Genç Solist Yarışması 2027 Finalleri - Üniversite Kategorisi Finali",
+       "starts_at": "2027-02-06T15:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      },
+      {
+       "title": "Ulusal Genç Solist Yarışması 2027 Finalleri - Genç Profesyonel Kategorisi Final Konseri ve Ödül Töreni",
+       "starts_at": "2027-02-06T20:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-mazowsze",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "\"MAZOWSZE\" POLONYA DEVLET HALK ŞARKILARI VE DANSLARI TOPLULUĞU",
+       "starts_at": "2026-12-17T20:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-seramik-sergisi",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "3. Uluslararası Seramiğin Genç İzleri Seramik Yarışması Sergisi",
+       "starts_at": null,
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "exhibition",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-duyuru-gise",
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       0,
+       0
+      ],
+      "starts_at": [
+       0,
+       0
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       0,
+       0
+      ],
+      "is_free": [
+       0,
+       0
+      ],
+      "requires_registration": [
+       0,
+       0
+      ],
+      "category": [
+       0,
+       0
+      ]
+     },
+     "errors": [],
+     "predicted": []
+    },
+    {
+     "id": "izmirkultur-ebru",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Sultan Nagihan ile Çocuklarla Ebru",
+       "starts_at": "2026-12-02T13:00:00+03:00",
+       "venue_name": "İzmir Kültür Sanat Fabrikası",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": true,
+       "category": "workshop",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "izmirkultur-siretler",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Siretler",
+       "starts_at": "2026-11-16T14:00:00+03:00",
+       "venue_name": "İzmir Kültür Sanat Fabrikası",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "exhibition",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "izmirkultur-maidan",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "The Maidan Museum: Preserving the Spirit of Maidan - Art, Identity and the Revolution of Dignity",
+       "starts_at": "2026-12-02T16:00:00+03:00",
+       "venue_name": "İzmir Kültür Sanat Fabrikası",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": true,
+       "category": "talk",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "izmirkultur-premenopoz",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Premenopoz & Menopoz",
+       "starts_at": "2026-12-02T14:00:00+03:00",
+       "venue_name": "İzmir Kültür Sanat Fabrikası",
+       "price_min": null,
+       "price_max": null,
+       "is_free": null,
+       "requires_registration": true,
+       "category": "talk",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-balli-sut",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Ballı Süt",
+       "starts_at": "2026-12-01T20:00:00+03:00",
+       "venue_name": "İstinyeArt %100 Performans Arena",
+       "price_min": 1041.0,
+       "price_max": 2795.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-samanyolu",
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       2,
+       2
+      ],
+      "starts_at": [
+       2,
+       2
+      ],
+      "venue": [
+       2,
+       2
+      ],
+      "price": [
+       2,
+       2
+      ],
+      "is_free": [
+       2,
+       2
+      ],
+      "requires_registration": [
+       2,
+       2
+      ],
+      "category": [
+       2,
+       2
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Samanyolu'nu Bilir misiniz?",
+       "starts_at": "2026-12-07T20:30:00+03:00",
+       "venue_name": "İstinyeArt %100 Performans Arena",
+       "price_min": 1394.0,
+       "price_max": 1715.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      },
+      {
+       "title": "Samanyolu'nu Bilir misiniz?",
+       "starts_at": "2026-12-09T20:30:00+03:00",
+       "venue_name": "Karşıyaka Belediyesi Hikmet Şimşek Sanat Merkezi",
+       "price_min": 1394.0,
+       "price_max": 1715.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-dogu-demirkol",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Doğu Demirkol Stand Up",
+       "starts_at": "2026-11-28T20:30:00+03:00",
+       "venue_name": "Bostanlı Suat Taşer Salonu",
+       "price_min": 1500.0,
+       "price_max": 3000.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "standup",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-evgeny-grinko",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Evgeny Grinko",
+       "starts_at": "2026-12-07T21:00:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": 2250.0,
+       "price_max": 3750.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-icimizdeki-seytan",
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       2,
+       2
+      ],
+      "starts_at": [
+       2,
+       2
+      ],
+      "venue": [
+       2,
+       2
+      ],
+      "price": [
+       2,
+       2
+      ],
+      "is_free": [
+       2,
+       2
+      ],
+      "requires_registration": [
+       2,
+       2
+      ],
+      "category": [
+       2,
+       2
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "İçimizdeki Şeytan",
+       "starts_at": "2026-12-16T20:00:00+03:00",
+       "venue_name": "Kemeraltı Nazım Hikmet K M -Konak Sahnesi",
+       "price_min": 858.0,
+       "price_max": 858.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      },
+      {
+       "title": "İçimizdeki Şeytan",
+       "starts_at": "2026-12-17T20:00:00+03:00",
+       "venue_name": "Karşıyaka Belediyesi Hikmet Şimşek Sanat Merkezi",
+       "price_min": 858.0,
+       "price_max": 858.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-burak-yeter",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Burak Yeter",
+       "starts_at": "2027-02-06T23:00:00+03:00",
+       "venue_name": "İstinyeArt %100 Performans Arena",
+       "price_min": 1096.0,
+       "price_max": 15344.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-kirli-sepeti-baska-sehir",
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       0,
+       0
+      ],
+      "starts_at": [
+       0,
+       0
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       0,
+       0
+      ],
+      "is_free": [
+       0,
+       0
+      ],
+      "requires_registration": [
+       0,
+       0
+      ],
+      "category": [
+       0,
+       0
+      ]
+     },
+     "errors": [],
+     "predicted": []
+    },
+    {
+     "id": "bornova-sikke",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Bir Sikkenin Yüzünde Amazonların İzinde",
+       "starts_at": "2026-11-28T13:30:00+03:00",
+       "venue_name": "Yeşilova Höyüğü Ziyaretçi Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": null,
+       "requires_registration": false,
+       "category": "talk",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "bornova-caglarin-izinde",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Çağların İzinde – Heykel ve Rölyef Sergisi",
+       "starts_at": "2026-11-19T14:00:00+03:00",
+       "venue_name": "Yeşilova Höyüğü Ziyaretçi Merkezi",
+       "price_min": null,
+       "price_max": null,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "exhibition",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "bornova-kent-soylesileri",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Bornova Kent Söyleşileri: Dingin Sözler Avlusu'nda Bir Şair: Oğuz Tümbaş",
+       "starts_at": "2026-11-28T18:30:00+03:00",
+       "venue_name": "Uğur Mumcu Kültür Merkezi – Çok Amaçlı Salon",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "talk",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "bornova-haber-konser",
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       0,
+       0
+      ],
+      "starts_at": [
+       0,
+       0
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       0,
+       0
+      ],
+      "is_free": [
+       0,
+       0
+      ],
+      "requires_registration": [
+       0,
+       0
+      ],
+      "category": [
+       0,
+       0
+      ]
+     },
+     "errors": [],
+     "predicted": []
+    },
+    {
+     "id": "karsiyaka-ozlem-kosif",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Özlem Kosif - Hayatım Yanlış Anlama",
+       "starts_at": "2026-12-16T20:00:00+03:00",
+       "venue_name": "Karşıyaka Belediyesi Hikmet Şimşek Sanat Merkezi",
+       "price_min": 700.0,
+       "price_max": 850.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "standup",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "karsiyaka-pinokyo",
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       2,
+       2
+      ],
+      "starts_at": [
+       2,
+       2
+      ],
+      "venue": [
+       2,
+       2
+      ],
+      "price": [
+       2,
+       2
+      ],
+      "is_free": [
+       2,
+       2
+      ],
+      "requires_registration": [
+       2,
+       2
+      ],
+      "category": [
+       2,
+       2
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Karşıyaka Belediyesi Çocuk Tiyatrosu: Pinokyo",
+       "starts_at": "2026-11-29T11:00:00+03:00",
+       "venue_name": "Bostanlı Suat Taşer Salonu",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "family",
+       "in_izmir": true
+      },
+      {
+       "title": "Karşıyaka Belediyesi Çocuk Tiyatrosu: Pinokyo",
+       "starts_at": "2026-11-29T14:00:00+03:00",
+       "venue_name": "Bostanlı Suat Taşer Salonu",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": false,
+       "category": "family",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "karsiyaka-yoga",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Bostanlı Sahilde Yoga",
+       "starts_at": "2026-12-06T10:00:00+03:00",
+       "venue_name": "Bostanlı Sahili, Suat Taşer Salonu önü",
+       "price_min": null,
+       "price_max": null,
+       "is_free": true,
+       "requires_registration": true,
+       "category": "sports",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "karsiyaka-yeni-yil-enjeksiyon",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Yeni Yıl Konseri: Karşıyaka Belediyesi Gençlik Senfonik Orkestrası",
+       "starts_at": "2026-12-27T20:00:00+03:00",
+       "venue_name": "Karşıyaka Belediyesi Hikmet Şimşek Sanat Merkezi",
+       "price_min": 150.0,
+       "price_max": 300.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-dus-payi-yil-gecisi",
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       2,
+       2
+      ],
+      "starts_at": [
+       2,
+       2
+      ],
+      "venue": [
+       2,
+       2
+      ],
+      "price": [
+       2,
+       2
+      ],
+      "is_free": [
+       2,
+       2
+      ],
+      "requires_registration": [
+       2,
+       2
+      ],
+      "category": [
+       2,
+       2
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Düş Payı",
+       "starts_at": "2026-12-30T20:30:00+03:00",
+       "venue_name": "Ege Üniversitesi AKM Yunus Emre Salonu",
+       "price_min": 1096.0,
+       "price_max": 1754.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      },
+      {
+       "title": "Düş Payı",
+       "starts_at": "2027-01-23T20:00:00+03:00",
+       "venue_name": "İstinyeArt %100 Performans Arena",
+       "price_min": 1096.0,
+       "price_max": 1754.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "theatre",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "biletinial-cesme-ilce",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       0,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [
+      {
+       "field": "is_free",
+       "expected": false,
+       "got": null,
+       "title": "Ege Rüzgârı Akustik"
+      }
+     ],
+     "predicted": [
+      {
+       "title": "Ege Rüzgârı Akustik",
+       "starts_at": "2026-12-12T21:00:00+03:00",
+       "venue_name": "Çeşme Kültür Merkezi",
+       "price_min": 600.0,
+       "price_max": 900.0,
+       "is_free": null,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "aassm-kapi-acilis",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "İzmir Senfonik Caz Orkestrası: Kış Konseri",
+       "starts_at": "2026-12-05T20:30:00+03:00",
+       "venue_name": "Ahmet Adnan Saygun Sanat Merkezi",
+       "price_min": 200.0,
+       "price_max": 400.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    },
+    {
+     "id": "bornova-iptal",
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       0,
+       0
+      ],
+      "starts_at": [
+       0,
+       0
+      ],
+      "venue": [
+       0,
+       0
+      ],
+      "price": [
+       0,
+       0
+      ],
+      "is_free": [
+       0,
+       0
+      ],
+      "requires_registration": [
+       0,
+       0
+      ],
+      "category": [
+       0,
+       0
+      ]
+     },
+     "errors": [],
+     "predicted": []
+    },
+    {
+     "id": "karsiyaka-ertelendi",
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "fields": {
+      "title": [
+       1,
+       1
+      ],
+      "starts_at": [
+       1,
+       1
+      ],
+      "venue": [
+       1,
+       1
+      ],
+      "price": [
+       1,
+       1
+      ],
+      "is_free": [
+       1,
+       1
+      ],
+      "requires_registration": [
+       1,
+       1
+      ],
+      "category": [
+       1,
+       1
+      ]
+     },
+     "errors": [],
+     "predicted": [
+      {
+       "title": "Senfonik Rock Gecesi",
+       "starts_at": "2027-01-10T20:00:00+03:00",
+       "venue_name": "Karşıyaka Belediyesi Hikmet Şimşek Sanat Merkezi",
+       "price_min": 250.0,
+       "price_max": 250.0,
+       "is_free": false,
+       "requires_registration": false,
+       "category": "concert",
+       "in_izmir": true
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "api_calls": 0,
+    "cache_hits": 32,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "seconds": 0.5
+  },
+  "nlsearch": {
+   "summary": {
+    "rules": {
+     "n": 45,
+     "exact_match": 0.8222222222222222,
+     "fields": {
+      "categories": 0.8666666666666667,
+      "free_only": 1.0,
+      "max_price": 0.9777777777777777,
+      "time_window": 0.9777777777777777,
+      "near_me": 1.0,
+      "radius_m": 1.0
+     }
+    },
+    "claude": {
+     "n": 45,
+     "exact_match": 1.0,
+     "fields": {
+      "categories": 1.0,
+      "free_only": 1.0,
+      "max_price": 1.0,
+      "time_window": 1.0,
+      "near_me": 1.0,
+      "radius_m": 1.0
+     }
+    }
+   },
+   "items": [
+    {
+     "id": "nl01",
+     "query": "Bu akşam yakınımdaki ücretsiz konserler",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl02",
+     "query": "yarın tiyatro",
+     "expected": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl03",
+     "query": "hafta sonu çocuklar için etkinlik",
+     "expected": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl04",
+     "query": "200 TL altı stand-up",
+     "expected": {
+      "categories": [
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": 200,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": 200,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": 200,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl05",
+     "query": "Alsancak'ta caz konseri",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl06",
+     "query": "3 km içinde sergi",
+     "expected": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 3000
+     },
+     "rules": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 3000
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 3000
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl07",
+     "query": "bugün ücretsiz ne var",
+     "expected": {
+      "categories": [],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "today",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "today",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "today",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl08",
+     "query": "yürüme mesafesinde bu gece parti",
+     "expected": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "rules": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl09",
+     "query": "bu hafta atölye",
+     "expected": {
+      "categories": [
+       "workshop"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "workshop"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "workshop"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl10",
+     "query": "free concerts tonight near me",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "categories"
+     ],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl11",
+     "query": "cumartesi opera",
+     "expected": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl12",
+     "query": "en fazla 500 lira tiyatro oyunu",
+     "expected": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": 500,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": 500,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": 500,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl13",
+     "query": "yakınlarda film gösterimi",
+     "expected": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "standup",
+       "cinema"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "categories"
+     ],
+     "claude": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl14",
+     "query": "ucuz konser",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl15",
+     "query": "bu akşam komedi",
+     "expected": {
+      "categories": [
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl16",
+     "query": "festival",
+     "expected": {
+      "categories": [
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl17",
+     "query": "pazar günü aile etkinlikleri",
+     "expected": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl18",
+     "query": "söyleşi ve panel bu hafta",
+     "expected": {
+      "categories": [
+       "talk"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "talk"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "talk"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl19",
+     "query": "yarın akşam konser 300 TL altı",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": 300,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": 300,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": 300,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl20",
+     "query": "etrafımdaki sergiler ve müzeler",
+     "expected": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl21",
+     "query": "5 km çevremde bugün yoga",
+     "expected": {
+      "categories": [
+       "sports"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "today",
+      "near_me": true,
+      "radius_m": 5000
+     },
+     "rules": {
+      "categories": [
+       "sports"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "today",
+      "near_me": true,
+      "radius_m": 5000
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "sports"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "today",
+      "near_me": true,
+      "radius_m": 5000
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl22",
+     "query": "DJ performansı hafta sonu",
+     "expected": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl23",
+     "query": "bale gösterisi",
+     "expected": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "theatre",
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "categories"
+     ],
+     "claude": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl24",
+     "query": "bedava müzik etkinlikleri yarın",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl25",
+     "query": "Bornova'da bu akşam ne var",
+     "expected": {
+      "categories": [],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl26",
+     "query": "çocuğumla gidebileceğim tiyatro",
+     "expected": {
+      "categories": [
+       "theatre",
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "categories"
+     ],
+     "claude": {
+      "categories": [
+       "theatre",
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl27",
+     "query": "1,5 km içinde canlı müzik",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl28",
+     "query": "bu gece rock",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl29",
+     "query": "Kordon'da yürüme mesafesinde ücretsiz sergi",
+     "expected": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "rules": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "exhibition"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": true,
+      "radius_m": 1500
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl30",
+     "query": "100 liradan ucuz atölyeler",
+     "expected": {
+      "categories": [
+       "workshop"
+      ],
+      "free_only": false,
+      "max_price": 100,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "workshop"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "max_price"
+     ],
+     "claude": {
+      "categories": [
+       "workshop"
+      ],
+      "free_only": false,
+      "max_price": 100,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl31",
+     "query": "what's on this weekend",
+     "expected": {
+      "categories": [],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl32",
+     "query": "theatre tomorrow under 400 TL",
+     "expected": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": 400,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [],
+      "free_only": false,
+      "max_price": 400,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "categories"
+     ],
+     "claude": {
+      "categories": [
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": 400,
+      "time_window": "tomorrow",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl33",
+     "query": "maç var mı bugün",
+     "expected": {
+      "categories": [
+       "sports"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "today",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "sports"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "today",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "sports"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "today",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl34",
+     "query": "yakınımda bu akşam stand up ya da tiyatro",
+     "expected": {
+      "categories": [
+       "standup",
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "theatre",
+       "standup"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "standup",
+       "theatre"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": true,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl35",
+     "query": "ücretsiz konferanslar",
+     "expected": {
+      "categories": [
+       "talk"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "talk"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "talk"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl36",
+     "query": "Karşıyaka'da cumartesi çocuk etkinliği",
+     "expected": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "family"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl37",
+     "query": "10 km içindeki festivaller bu hafta",
+     "expected": {
+      "categories": [
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": true,
+      "radius_m": 10000
+     },
+     "rules": {
+      "categories": [
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": true,
+      "radius_m": 10000
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_week",
+      "near_me": true,
+      "radius_m": 10000
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl38",
+     "query": "gece kulübü",
+     "expected": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "time_window"
+     ],
+     "claude": {
+      "categories": [
+       "party"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl39",
+     "query": "konser",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl40",
+     "query": "bu akşam 150 TL'ye kadar sinema",
+     "expected": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": false,
+      "max_price": 150,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": false,
+      "max_price": 150,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": false,
+      "max_price": 150,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl41",
+     "query": "bu cumartesi akşamı caz",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl42",
+     "query": "çocuklar için ücretsiz atölye",
+     "expected": {
+      "categories": [
+       "family",
+       "workshop"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "workshop",
+       "family"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "family",
+       "workshop"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl43",
+     "query": "akşam yemeğinden sonra gidebileceğim bir konser, max 250₺",
+     "expected": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": 250,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": 250,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": 250,
+      "time_window": "tonight",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl44",
+     "query": "bu hafta sonu 20 km içindeki festival veya konser",
+     "expected": {
+      "categories": [
+       "festival",
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": true,
+      "radius_m": 20000
+     },
+     "rules": {
+      "categories": [
+       "concert",
+       "festival"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": true,
+      "radius_m": 20000
+     },
+     "rules_wrong": [],
+     "claude": {
+      "categories": [
+       "festival",
+       "concert"
+      ],
+      "free_only": false,
+      "max_price": null,
+      "time_window": "this_weekend",
+      "near_me": true,
+      "radius_m": 20000
+     },
+     "claude_wrong": []
+    },
+    {
+     "id": "nl45",
+     "query": "parasız sinema gösterimi Alsancak",
+     "expected": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules": {
+      "categories": [
+       "standup",
+       "cinema"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "rules_wrong": [
+      "categories"
+     ],
+     "claude": {
+      "categories": [
+       "cinema"
+      ],
+      "free_only": true,
+      "max_price": 0,
+      "time_window": "upcoming",
+      "near_me": false,
+      "radius_m": null
+     },
+     "claude_wrong": []
+    }
+   ],
+   "usage": {
+    "api_calls": 0,
+    "cache_hits": 45,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "seconds": 0.1
+  },
+  "price": {
+   "summary": {
+    "n": 37,
+    "answered": 37,
+    "mae_mid": 842.7432432432432,
+    "mape_mid": 0.4588490730593156,
+    "median_ape_mid": 0.2325,
+    "mid_in_range": 0.5675675675675675,
+    "overlap": 0.8108108108108109,
+    "width_ratio_est": 1.8808153334068851,
+    "width_ratio_true": 1.998186475398602
+   },
+   "items": [
+    {
+     "id": "trio-vecando-konseri-11-28",
+     "title": "TRIO VECANDO KONSERİ",
+     "estimate": [
+      1000.0,
+      2500.0
+     ],
+     "true": [
+      250.0,
+      250.0
+     ]
+    },
+    {
+     "id": "dogu-demirkol-stand-up-11-28",
+     "title": "Doğu Demirkol Stand Up",
+     "estimate": [
+      1400.0,
+      2600.0
+     ],
+     "true": [
+      1500.0,
+      3000.0
+     ]
+    },
+    {
+     "id": "shirley-valentine-sumru-yavrucuk-11-29",
+     "title": "Shirley Valentine - Sumru Yavrucuk",
+     "estimate": [
+      1250.0,
+      2250.0
+     ],
+     "true": [
+      1096.0,
+      2192.0
+     ]
+    },
+    {
+     "id": "balli-sut-12-01",
+     "title": "Ballı Süt",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1041.0,
+      2795.0
+     ]
+    },
+    {
+     "id": "pinar-fidan-stand-up-12-01",
+     "title": "Pınar Fidan Stand Up",
+     "estimate": [
+      1250.0,
+      2000.0
+     ],
+     "true": [
+      840.0,
+      1400.0
+     ]
+    },
+    {
+     "id": "bulasikcilar-12-02",
+     "title": "Bulaşıkçılar",
+     "estimate": [
+      1261.0,
+      1809.0
+     ],
+     "true": [
+      2000.0,
+      3500.0
+     ]
+    },
+    {
+     "id": "samanyolu-nu-bilir-misiniz-12-07",
+     "title": "Samanyolu'nu Bilir misiniz?",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1394.0,
+      1715.0
+     ]
+    },
+    {
+     "id": "evgeny-grinko-12-07",
+     "title": "Evgeny Grinko",
+     "estimate": [
+      800.0,
+      2000.0
+     ],
+     "true": [
+      2250.0,
+      3750.0
+     ]
+    },
+    {
+     "id": "sesler-salih-bademci-12-08",
+     "title": "Sesler - Salih Bademci",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1100.0,
+      2000.0
+     ]
+    },
+    {
+     "id": "okan-cabalar-stand-up-12-13",
+     "title": "Okan Çabalar Stand Up",
+     "estimate": [
+      1150.0,
+      2100.0
+     ],
+     "true": [
+      1000.0,
+      1250.0
+     ]
+    },
+    {
+     "id": "profesyonel-12-13",
+     "title": "Profesyonel",
+     "estimate": [
+      1261.0,
+      1809.0
+     ],
+     "true": [
+      1500.0,
+      1500.0
+     ]
+    },
+    {
+     "id": "seda-yuz-stand-up-12-13",
+     "title": "Seda Yüz Stand Up",
+     "estimate": [
+      1120.0,
+      1680.0
+     ],
+     "true": [
+      952.0,
+      1344.0
+     ]
+    },
+    {
+     "id": "hadi-oldursene-canikom-12-15",
+     "title": "Hadi Öldürsene Canikom",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1118.0,
+      1958.0
+     ]
+    },
+    {
+     "id": "ozlem-kosif-hayatim-yanlis-anlama-12-16",
+     "title": "Özlem Kosif - Hayatım Yanlış Anlama",
+     "estimate": [
+      900.0,
+      1600.0
+     ],
+     "true": [
+      700.0,
+      850.0
+     ]
+    },
+    {
+     "id": "icimizdeki-seytan-12-16",
+     "title": "İçimizdeki Şeytan",
+     "estimate": [
+      720.0,
+      1500.0
+     ],
+     "true": [
+      858.0,
+      858.0
+     ]
+    },
+    {
+     "id": "ali-congun-adliye-cayi-stand-up-12-18",
+     "title": "Ali Congun - Adliye Çayı Stand Up",
+     "estimate": [
+      1200.0,
+      2000.0
+     ],
+     "true": [
+      1120.0,
+      1848.0
+     ]
+    },
+    {
+     "id": "anadolu-atesi-12-19",
+     "title": "Anadolu Ateşi",
+     "estimate": [
+      1200.0,
+      2000.0
+     ],
+     "true": [
+      2875.0,
+      4025.0
+     ]
+    },
+    {
+     "id": "fatih-erkoc-kerem-gorsev-jazz-project-12-27",
+     "title": "Fatih Erkoç & Kerem Görsev Jazz Project",
+     "estimate": [
+      500.0,
+      1500.0
+     ],
+     "true": [
+      1456.0,
+      4480.0
+     ]
+    },
+    {
+     "id": "ali-poyrazoglu-singir-singir-beyoglu-01-13",
+     "title": "Ali Poyrazoğlu 'Şıngır Şıngır Beyoğlu",
+     "estimate": [
+      1261.0,
+      1809.0
+     ],
+     "true": [
+      1250.0,
+      2750.0
+     ]
+    },
+    {
+     "id": "ozgur-turhan-yepyenisi-01-13",
+     "title": "Özgür Turhan - Yepyenisi",
+     "estimate": [
+      1000.0,
+      2000.0
+     ],
+     "true": [
+      1120.0,
+      1680.0
+     ]
+    },
+    {
+     "id": "demir-demirkan-seyyah-i-nagme-01-16",
+     "title": "Demir Demirkan: Seyyah-ı Nağme",
+     "estimate": [
+      1500.0,
+      3000.0
+     ],
+     "true": [
+      1000.0,
+      1500.0
+     ]
+    },
+    {
+     "id": "cok-guzel-hareketler-2-01-17",
+     "title": "Çok Güzel Hareketler 2",
+     "estimate": [
+      1261.0,
+      1809.0
+     ],
+     "true": [
+      1600.0,
+      3850.0
+     ]
+    },
+    {
+     "id": "ruh-okuzum-01-17",
+     "title": "Ruh Öküzüm",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1344.0,
+      1344.0
+     ]
+    },
+    {
+     "id": "dus-payi-01-23",
+     "title": "Düş Payı",
+     "estimate": [
+      1096.0,
+      1754.0
+     ],
+     "true": [
+      1096.0,
+      1754.0
+     ]
+    },
+    {
+     "id": "javadoff-we-don-t-say-i-love-you-01-23",
+     "title": "JAVADOFF - We Don't Say I Love You",
+     "estimate": [
+      1000.0,
+      2800.0
+     ],
+     "true": [
+      1440.0,
+      2300.0
+     ]
+    },
+    {
+     "id": "arctic-monkeys-tribute-01-23",
+     "title": "Arctic Monkeys Tribute",
+     "estimate": [
+      500.0,
+      1200.0
+     ],
+     "true": [
+      450.0,
+      800.0
+     ]
+    },
+    {
+     "id": "mechul-pasa-01-25",
+     "title": "Meçhul Paşa",
+     "estimate": [
+      1100.0,
+      1700.0
+     ],
+     "true": [
+      1096.0,
+      1754.0
+     ]
+    },
+    {
+     "id": "olu-ozanlar-dernegi-01-28",
+     "title": "Ölü Ozanlar Derneği",
+     "estimate": [
+      1096.0,
+      1754.0
+     ],
+     "true": [
+      1330.0,
+      1662.0
+     ]
+    },
+    {
+     "id": "morkomedyen-stand-up-01-29",
+     "title": "Morkomedyen Stand Up",
+     "estimate": [
+      1000.0,
+      1700.0
+     ],
+     "true": [
+      1499.0,
+      2299.0
+     ]
+    },
+    {
+     "id": "ceylan-ertem-sezen-aksu-tribute-yemekli--01-30",
+     "title": "Ceylan Ertem \"Sezen Aksu Tribute\" Yemekli Gala",
+     "estimate": [
+      1500.0,
+      3500.0
+     ],
+     "true": [
+      5600.0,
+      14000.0
+     ]
+    },
+    {
+     "id": "burak-yeter-02-06",
+     "title": "Burak Yeter",
+     "estimate": [
+      1200.0,
+      2400.0
+     ],
+     "true": [
+      1096.0,
+      15344.0
+     ]
+    },
+    {
+     "id": "alevli-gunler-02-10",
+     "title": "Alevli Günler",
+     "estimate": [
+      1250.0,
+      2750.0
+     ],
+     "true": [
+      1261.0,
+      2241.0
+     ]
+    },
+    {
+     "id": "nilgun-belgun-ask-ve-komedi-02-11",
+     "title": "Nilgün Belgün Aşk ve Komedi",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1250.0,
+      2750.0
+     ]
+    },
+    {
+     "id": "yan-rol-02-12",
+     "title": "Yan Rol",
+     "estimate": [
+      1100.0,
+      1900.0
+     ],
+     "true": [
+      822.0,
+      1370.0
+     ]
+    },
+    {
+     "id": "haybeden-gercekustu-ask-02-14",
+     "title": "Haybeden Gerçeküstü Aşk",
+     "estimate": [
+      1100.0,
+      1900.0
+     ],
+     "true": [
+      720.0,
+      720.0
+     ]
+    },
+    {
+     "id": "kirli-sepeti-02-20",
+     "title": "Kirli Sepeti",
+     "estimate": [
+      1261.0,
+      2241.0
+     ],
+     "true": [
+      1100.0,
+      2000.0
+     ]
+    },
+    {
+     "id": "kac-baba-kac-02-24",
+     "title": "Kaç Baba Kaç",
+     "estimate": [
+      1100.0,
+      2200.0
+     ],
+     "true": [
+      1261.0,
+      1809.0
+     ]
+    }
+   ],
+   "usage": {
+    "api_calls": 0,
+    "cache_hits": 37,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "seconds": 0.1
+  },
+  "dedup": {
+   "summary": {
+    "claude_all": {
+     "n": 53,
+     "tp": 31,
+     "fp": 0,
+     "fn": 0,
+     "tn": 22,
+     "errors": 0,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "claude_ambiguous": {
+     "n": 37,
+     "tp": 24,
+     "fp": 0,
+     "fn": 0,
+     "tn": 13,
+     "errors": 0,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "pipeline": {
+     "n": 53,
+     "tp": 25,
+     "fp": 2,
+     "fn": 6,
+     "tn": 20,
+     "errors": 0,
+     "accuracy": 0.8490566037735849,
+     "precision": 0.9259259259259259,
+     "recall": 0.8064516129032258,
+     "f1": 0.8620689655172414
+    },
+    "stages": {
+     "sql_reject": 13,
+     "auto": 3,
+     "claude": 37
+    },
+    "positives": 31,
+    "negatives": 22
+   },
+   "items": [
+    {
+     "id": "d01",
+     "same": true,
+     "title_sim": 0.014,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası 27 Kasım 2026 Konseri",
+     "b": "İDSO - Florian Uhlig"
+    },
+    {
+     "id": "d02",
+     "same": true,
+     "title_sim": 0.417,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Ballı Süt",
+     "b": "Ballı Süt - Tiyatro Oyunu"
+    },
+    {
+     "id": "d03",
+     "same": true,
+     "title_sim": 0.688,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Doğu Demirkol Stand Up",
+     "b": "Doğu Demirkol - Stand Up Gösterisi"
+    },
+    {
+     "id": "d04",
+     "same": true,
+     "title_sim": 0.5,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Evgeny Grinko",
+     "b": "Evgeny Grinko İzmir Konseri"
+    },
+    {
+     "id": "d05",
+     "same": true,
+     "title_sim": 0.182,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "TRIO VECANDO KONSERİ",
+     "b": "Can Çakmur, Veriko Tchumburidze ve Dorukhan Doruk Oda Müziği Konseri"
+    },
+    {
+     "id": "d06",
+     "same": true,
+     "title_sim": 0.562,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Shirley Valentine - Sumru Yavrucuk",
+     "b": "Shirley Valentine"
+    },
+    {
+     "id": "d07",
+     "same": true,
+     "title_sim": 0.5,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Fatih Erkoç & Kerem Görsev Jazz Project",
+     "b": "Fatih Erkoç - Kerem Görsev Trio Konseri"
+    },
+    {
+     "id": "d08",
+     "same": true,
+     "title_sim": 0.719,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "“MAZOWSZE” POLONYA DEVLET HALK ŞARKILARI VE DANSLARI TOPLULUĞU",
+     "b": "Mazowsze Polonya Halk Dansları Topluluğu"
+    },
+    {
+     "id": "d09",
+     "same": true,
+     "title_sim": 0.286,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Özlem Kosif - Hayatım Yanlış Anlama",
+     "b": "Özlem Kosif Stand Up"
+    },
+    {
+     "id": "d10",
+     "same": true,
+     "title_sim": 0.439,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "İçimizdeki Şeytan",
+     "b": "Sabahattin Ali'nin İçimizdeki Şeytan Oyunu"
+    },
+    {
+     "id": "d11",
+     "same": true,
+     "title_sim": 0.348,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Bornova Kent Söyleşileri: Dingin Sözler Avlusu'nda Bir Şair: Oğuz Tümbaş",
+     "b": "Şair Oğuz Tümbaş ile Söyleşi"
+    },
+    {
+     "id": "d12",
+     "same": true,
+     "title_sim": 0.372,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Sultan Nagihan ile Çocuklarla Ebru",
+     "b": "Çocuklarla Ebru Atölyesi"
+    },
+    {
+     "id": "d13",
+     "same": true,
+     "title_sim": 0.351,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "İzmir Oda Orkestrası Konseri",
+     "b": "Oscar Jockel & İzmir Oda Orkestrası - Mendelssohn İskoç"
+    },
+    {
+     "id": "d14",
+     "same": true,
+     "title_sim": 0.25,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Demir Demirkan: Seyyah-ı Nağme",
+     "b": "Demir Demirkan Akustik Konser"
+    },
+    {
+     "id": "d15",
+     "same": true,
+     "title_sim": 0.579,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Ceylan Ertem \"Sezen Aksu Tribute\" Yemekli Gala",
+     "b": "Ceylan Ertem - Sezen Aksu Şarkıları Gala Yemeği"
+    },
+    {
+     "id": "d16",
+     "same": true,
+     "title_sim": 0.676,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Çok Güzel Hareketler 2",
+     "b": "BKM Mutfak Çok Güzel Hareketler 2"
+    },
+    {
+     "id": "d17",
+     "same": true,
+     "title_sim": 0.7,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Ali Congun - Adliye Çayı Stand Up",
+     "b": "Ali Congun: Adliye Çayı"
+    },
+    {
+     "id": "d18",
+     "same": true,
+     "title_sim": 0.793,
+     "stage": "auto",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Arctic Monkeys Tribute",
+     "b": "Arctic Monkeys Tribute Night"
+    },
+    {
+     "id": "d19",
+     "same": true,
+     "title_sim": 0.464,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "\"YÜZEYİN ÖTESİ | BEYOND THE SURFACE\" Resim Sergisi",
+     "b": "Yüzeyin Ötesi Karma Resim Sergisi Açılışı"
+    },
+    {
+     "id": "d20",
+     "same": true,
+     "title_sim": 0.481,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Anadolu Ateşi",
+     "b": "Anadolu Ateşi Dans Gösterisi"
+    },
+    {
+     "id": "d21",
+     "same": true,
+     "title_sim": 0.667,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Burak Yeter",
+     "b": "Burak Yeter İzmir"
+    },
+    {
+     "id": "d22",
+     "same": true,
+     "title_sim": 0.387,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Morkomedyen Stand Up",
+     "b": "Morkomedyen - Murat Genç"
+    },
+    {
+     "id": "d23",
+     "same": true,
+     "title_sim": 0.605,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Hadi Öldürsene Canikom",
+     "b": "Aziz Nesin'den Hadi Öldürsene Canikom"
+    },
+    {
+     "id": "d24",
+     "same": true,
+     "title_sim": 0.245,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "JAVADOFF - We Don't Say I Love You",
+     "b": "Javadoff İlk Kez Türkiye'de"
+    },
+    {
+     "id": "d25",
+     "same": true,
+     "title_sim": 0.571,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Pınar Fidan Stand Up",
+     "b": "Pınar Fidan"
+    },
+    {
+     "id": "d26",
+     "same": true,
+     "title_sim": 0.3,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Kaç Baba Kaç",
+     "b": "Kaç Baba Kaç (It Runs in the Family)"
+    },
+    {
+     "id": "d27",
+     "same": true,
+     "title_sim": 0.011,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası 18 Aralık 2026 Konseri",
+     "b": "İDSO: Igor Pikayzen & Emin Güven Yaşlıçam"
+    },
+    {
+     "id": "d28",
+     "same": true,
+     "title_sim": 0.045,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Oda Orkestrası Konseri",
+     "b": "Beethoven Yaylı Çalgılar Dörtlüsü Serisi"
+    },
+    {
+     "id": "d29",
+     "same": true,
+     "title_sim": 0.35,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Sesler - Salih Bademci",
+     "b": "Sesler"
+    },
+    {
+     "id": "d30",
+     "same": true,
+     "title_sim": 0.162,
+     "stage": "sql_reject",
+     "claude": true,
+     "pipeline": false,
+     "error": null,
+     "a": "Bir Sikkenin Yüzünde Amazonların İzinde",
+     "b": "Arkeolog Nur Kokum ile Amazonlar Söyleşisi"
+    },
+    {
+     "id": "d31",
+     "same": true,
+     "title_sim": 0.545,
+     "stage": "claude",
+     "claude": true,
+     "pipeline": true,
+     "error": null,
+     "a": "Haybeden Gerçeküstü Aşk",
+     "b": "Sevgililer Günü Özel: Haybeden Gerçeküstü Aşk"
+    },
+    {
+     "id": "d32",
+     "same": false,
+     "title_sim": 0.195,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Oda Orkestrası Konseri",
+     "b": "TRIO VECANDO KONSERİ"
+    },
+    {
+     "id": "d33",
+     "same": false,
+     "title_sim": 0.608,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Ulusal Genç Solist Yarışması 2027 - Üniversite Kategorisi Finali",
+     "b": "Ulusal Genç Solist Yarışması 2027 - Genç Profesyonel Kategorisi Final Konseri"
+    },
+    {
+     "id": "d34",
+     "same": false,
+     "title_sim": 0.532,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Bornova Kent Söyleşileri: Oğuz Tümbaş",
+     "b": "Bornova Kent Söyleşileri: Ayşe Kulin"
+    },
+    {
+     "id": "d35",
+     "same": false,
+     "title_sim": 0.262,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Sultan Nagihan ile Çocuklarla Ebru",
+     "b": "Çocuklarla Origami"
+    },
+    {
+     "id": "d36",
+     "same": false,
+     "title_sim": 0.462,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Stand Up Gecesi: Pınar Fidan",
+     "b": "Stand Up Gecesi: Okan Çabalar"
+    },
+    {
+     "id": "d37",
+     "same": false,
+     "title_sim": 0.246,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası Konseri",
+     "b": "İzmir Devlet Opera ve Balesi: Carmen"
+    },
+    {
+     "id": "d38",
+     "same": false,
+     "title_sim": 0.242,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Arctic Monkeys Tribute",
+     "b": "Radiohead Tribute"
+    },
+    {
+     "id": "d39",
+     "same": false,
+     "title_sim": 0.304,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Caz Akşamları: Kerem Görsev Trio",
+     "b": "Caz Akşamları: İlhan Erşahin"
+    },
+    {
+     "id": "d40",
+     "same": false,
+     "title_sim": 0.341,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Film Gösterimi: Kuru Otlar Üstüne",
+     "b": "Film Gösterimi: Ahlat Ağacı"
+    },
+    {
+     "id": "d41",
+     "same": false,
+     "title_sim": 0.354,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "3. Uluslararası Seramiğin Genç İzleri Seramik Yarışması Sergisi",
+     "b": "Seramiğin Genç İzleri: Çömlek Atölyesi"
+    },
+    {
+     "id": "d42",
+     "same": false,
+     "title_sim": 0.215,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Yeni Yıl Konseri - İzmir Devlet Senfoni Orkestrası",
+     "b": "Yeni Yıl Konseri - Karşıyaka Belediyesi Gençlik Korosu"
+    },
+    {
+     "id": "d43",
+     "same": false,
+     "title_sim": 0.327,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Kitap Fuarı Açılış Töreni",
+     "b": "İzmir Kitap Fuarı Söyleşi: Zülfü Livaneli"
+    },
+    {
+     "id": "d44",
+     "same": false,
+     "title_sim": 0.759,
+     "stage": "auto",
+     "claude": false,
+     "pipeline": true,
+     "error": null,
+     "a": "Doğu Demirkol Stand Up",
+     "b": "Doğu Demirkol Stand Up (2. Seans)"
+    },
+    {
+     "id": "d45",
+     "same": false,
+     "title_sim": 1.0,
+     "stage": "auto",
+     "claude": false,
+     "pipeline": true,
+     "error": null,
+     "a": "Pinokyo (Çocuk Oyunu)",
+     "b": "Pinokyo (Çocuk Oyunu)"
+    },
+    {
+     "id": "d46",
+     "same": false,
+     "title_sim": 0.342,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Kordon Sahne: Akustik Akşam",
+     "b": "Kordon Sahne: Elektro Gece"
+    },
+    {
+     "id": "d47",
+     "same": false,
+     "title_sim": 0.225,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Seda Yüz Stand Up",
+     "b": "Seda Yüz ile Doğaçlama Atölyesi"
+    },
+    {
+     "id": "d48",
+     "same": false,
+     "title_sim": 0.689,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "İzmir Devlet Senfoni Orkestrası Gençlik Konseri",
+     "b": "İzmir Devlet Senfoni Orkestrası 11 Aralık 2026 Konseri"
+    },
+    {
+     "id": "d49",
+     "same": false,
+     "title_sim": 0.333,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Masal Saati: Keloğlan",
+     "b": "Masal Saati: Nasreddin Hoca"
+    },
+    {
+     "id": "d50",
+     "same": false,
+     "title_sim": 0.357,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Alevli Günler",
+     "b": "Alevli Geceler: Flamenko"
+    },
+    {
+     "id": "d51",
+     "same": false,
+     "title_sim": 0.061,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Premenopoz & Menopoz",
+     "b": "Kadın Sağlığı: Meme Kanserinde Erken Tanı"
+    },
+    {
+     "id": "d52",
+     "same": false,
+     "title_sim": 0.154,
+     "stage": "sql_reject",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Yan Rol",
+     "b": "Başrol"
+    },
+    {
+     "id": "d53",
+     "same": false,
+     "title_sim": 0.305,
+     "stage": "claude",
+     "claude": false,
+     "pipeline": false,
+     "error": null,
+     "a": "Çağların İzinde – Heykel ve Rölyef Sergisi",
+     "b": "Çağların İzinde: Höyük Rehberli Turu"
+    }
+   ],
+   "usage": {
+    "api_calls": 0,
+    "cache_hits": 53,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "seconds": 0.0
+  }
+ },
+ "model": "claude-haiku-5-5"
+}
