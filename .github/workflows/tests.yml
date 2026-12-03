@@ -31,6 +31,7 @@ jobs:
             crawler:
               - *workflow
               - crawler/**
+              - eval/**
             database:
               - *workflow
               - supabase/migrations/**
@@ -40,6 +41,7 @@ jobs:
             functions:
               - *workflow
               - supabase/functions/**
+              - eval/nlsearch_eval.ts
             app:
               - *workflow
               - app/**
@@ -56,7 +58,7 @@ jobs:
           cache: pip
           cache-dependency-path: crawler/requirements.txt
       - run: pip install -r crawler/requirements.txt pytest
-      - run: python -m pytest crawler -q
+      - run: python -m pytest crawler eval -q
 
   database:
     needs: changes
@@ -79,7 +81,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/nl-search/index.ts supabase/functions/delete-account/index.ts
+      - run: deno check supabase/functions/nl-search/index.ts supabase/functions/delete-account/index.ts eval/nlsearch_eval.ts
       - run: deno test supabase/functions
 
   app:

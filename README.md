@@ -58,8 +58,9 @@ crawler/
   geocode/              Mekân eşleştirme ve Mapbox geocoding
   requirements.txt
 eval/
-  datasets/             Etiketlenmiş test setleri
-  results/              Ölçüm sonuçları
+  datasets/             Elle etiketlenmiş test setleri (çıkarım, NL, fiyat, dedup)
+  results/              Ölçüm sonuçları (JSON + markdown skor tablosu)
+  run_eval.py           Tekrar çalıştırılabilir ölçüm (bkz. eval/README.md)
   requirements.txt
 roadmap/                Yol haritası, mimari diyagramlar, wireframe
 docs/                   Teknik rapor
@@ -147,11 +148,12 @@ update public.profiles
 
 Geri almak için aynı sorguda `role = 'user'` kullanılır. Rol, `authenticated` kullanıcılar tarafından değiştirilemez (kolon yetkisi yok), bu yüzden bu adım yalnızca Dashboard'dan ya da `service_role` ile yapılabilir.
 
-**Eval:**
+**Eval:** (ayrıntı ve skor tablosu: [eval/README.md](eval/README.md))
 
 ```bash
 pip install -r eval/requirements.txt
-pytest eval
+pytest eval                          # skorlama testleri, ağ yok
+python -m eval.run_eval              # ölçüm (ANTHROPIC_API_KEY gerekir, yanıtlar önbelleğe alınır)
 ```
 
 > Haritada tarih, kategori, ücretsiz/fiyat ve konuma göre mesafe filtreleri ile pin kümeleme hazır. Ana sayfa önizlemesi gerçek etkinlikleri gösterir; kategoriye dokununca filtrelenmiş harita açılır. Kaynakların uçtan uca canlı crawl kontrolü için [docs/sources.md](docs/sources.md).

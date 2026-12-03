@@ -84,6 +84,70 @@ def test_yuksek_benzerlikte_claude_cagrilmadan_otomatik_birlesir():
     assert agent.usage.input_tokens == 0
 
 
+def _cand(title, start, sim, id_="ev-existing"):
+    return {"id": id_, "title": title, "starts_at": start.isoformat(), "venue_id": "venue-aassm",
+            "title_sim": sim, "distance_m": 0.0, "same_venue": True}
+
+
+def test_ayni_baslik_farkli_seans_otomatik_birlesmez_claude_karar_verir():
+    """Pinokyo 11:00 / 13:00 gibi aynı oyunun iki seansı Claude'a sorulmadan birleşmemeli."""
+    claude = FakeDedupClaude(answers=[False])
+    cand = _cand("İzmir Devlet Senfoni Orkestrası Konseri", NEXT_WEEK - timedelta(hours=2), 1.0)
+    agent = DedupAgent(claude, candidates_fn=lambda *a: [cand])
+
+    assert agent.find_duplicate(_event(), "venue-aassm") == (None, "none")
+    assert len(claude.calls) == 1
+
+
+def test_ayni_baslik_yarim_saat_icinde_otomatik_birlesir():
+    """Kapı açılış / başlangıç farkı gibi küçük kaymalar aynı etkinliktir."""
+    claude = FakeDedupClaude()
+    cand = _cand("İzmir Devlet Senfoni Orkestrası Konseri", NEXT_WEEK + timedelta(minutes=30), 1.0)
+    agent = DedupAgent(claude, candidates_fn=lambda *a: [cand])
+
+    assert agent.find_duplicate(_event(), "venue-aassm") == ("ev-existing", "auto")
+    assert claude.calls == []
+
+
+def test_yuksek_benzerlik_bir_saat_farkta_claude_evet_derse_birlesir():
+    claude = FakeDedupClaude(answers=[True])
+    cand = _cand("İzmir Devlet Senfoni Orkestrası Konseri - Yeni Yıl", NEXT_WEEK + timedelta(hours=1), 0.9)
+    agent = DedupAgent(claude, candidates_fn=lambda *a: [cand])
+
+    assert agent.find_duplicate(_event(), "venue-aassm") == ("ev-existing", "claude")
+
+
+def test_aday_saati_okunamazsa_otomatik_birlesme_yapilmaz():
+    claude = FakeDedupClaude(answers=[False])
+    cand = {**_cand("İzmir Devlet Senfoni Orkestrası Konseri", NEXT_WEEK, 1.0), "starts_at": None}
+    agent = DedupAgent(claude, candidates_fn=lambda *a: [cand])
+
+    assert agent.find_duplicate(_event(), "venue-aassm") == (None, "none")
+    assert len(claude.calls) == 1
+
+
+def test_ayni_baslikli_farkli_seans_ciftleri_karar_onbellegini_paylasmaz():
+    claude = FakeDedupClaude(answers=[False, True])
+    early = _cand("İzmir Devlet Senfoni Orkestrası Konseri", NEXT_WEEK - timedelta(hours=2), 1.0, "ev-early")
+    late = _cand("İzmir Devlet Senfoni Orkestrası Konseri", NEXT_WEEK + timedelta(minutes=60), 1.0, "ev-late")
+    agent = DedupAgent(claude, candidates_fn=lambda *a: [early, late])
+
+    assert agent.find_duplicate(_event(), "venue-aassm") == ("ev-late", "claude")
+    assert len(claude.calls) == 2
+
+
+def test_is_auto_match_kurallari():
+    from crawler.dedup.merge import is_auto_match, start_gap_minutes
+
+    assert start_gap_minutes("2026-11-29T11:00:00+03:00", "2026-11-29T08:00:00+00:00") == 0
+    assert start_gap_minutes("2026-11-29T11:00:00+03:00", None) is None
+    assert is_auto_match("Pinokyo", "PİNOKYO", 0.5, 0)
+    assert not is_auto_match("Pinokyo", "Pinokyo", 1.0, 120)
+    assert not is_auto_match("Pinokyo", "Pinokyo", 1.0, None)
+    assert not is_auto_match("Ballı Süt", "Kaç Baba Kaç", 0.3, 0)
+    assert is_auto_match("Ballı Süt", "Ballı Süt Oyunu", 0.8, 30)
+
+
 def test_belirsiz_benzerlikte_claude_evet_derse_birlesir():
     claude = FakeDedupClaude(answers=[True])
     candidates = [
