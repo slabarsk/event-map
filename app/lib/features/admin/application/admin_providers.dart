@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/domain/app_user.dart';
 import '../data/admin_repository.dart';
+import '../domain/admin_user.dart';
 import '../domain/organizer_application.dart';
 import '../domain/review_event.dart';
 
@@ -44,6 +45,11 @@ Duration? _noRetry(int _, Object _) => null;
 
 final pendingEventsProvider = FutureProvider.autoDispose<List<ReviewEvent>>(
   (ref) => ref.read(adminRepositoryProvider).pendingEvents(),
+  retry: _noRetry,
+);
+
+final adminUsersProvider = FutureProvider.autoDispose<AdminUsers>(
+  (ref) => ref.read(adminRepositoryProvider).users(),
   retry: _noRetry,
 );
 

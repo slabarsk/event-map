@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../auth/domain/app_user.dart';
+import '../domain/admin_user.dart';
 import '../domain/organizer_application.dart';
 import '../domain/review_event.dart';
 
@@ -32,6 +33,10 @@ abstract class AdminRepository {
 
   /// [note] organizatöre gösterilen red gerekçesi.
   Future<void> rejectEvent(String id, {String? note});
+
+  /// Kayıtlı normal kullanıcılar, en yeni kayıt önce. Organizatör ve admin
+  /// hesapları dahil değildir.
+  Future<AdminUsers> users();
 }
 
 /// `profiles` (admin RLS politikası) + `set_organizer_status` /
@@ -110,12 +115,36 @@ class SupabaseAdminRepository implements AdminRepository {
     ),
   );
 
+  @override
+  Future<AdminUsers> users() async {
+    final rows = await _guard(
+      () => _client.rpc<List<dynamic>>(
+        'admin_list_users',
+        params: {'p_limit': 500},
+      ),
+    );
+    final items = [
+      for (final r in rows) AdminUser.fromJson(r as Map<String, dynamic>),
+    ];
+    final total = rows.isEmpty
+        ? 0
+        : ((rows.first as Map<String, dynamic>)['total_count'] as num).toInt();
+    return AdminUsers(items: items, total: total);
+  }
+
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
     } on PostgrestException catch (e) {
       if (e.code == '42501') {
         throw const AdminFailure('Bu işlem için admin yetkisi gerekiyor.');
+      }
+      // PGRST202: fonksiyon sunucuda yok; migration canlıya uygulanmamış.
+      if (e.code == 'PGRST202') {
+        throw const AdminFailure(
+          'Sunucuda bu özellik için gereken fonksiyon yok. Son veritabanı '
+          'migration\'ları uygulanmış mı?',
+        );
       }
       throw AdminFailure('Sunucu hatası: ${e.message}');
     } on AuthException catch (_) {
@@ -173,6 +202,38 @@ class DemoAdminRepository implements AdminRepository {
 
   @override
   Future<void> rejectEvent(String id, {String? note}) => approveEvent(id);
+
+  @override
+  Future<AdminUsers> users() async {
+    final items = [..._demoUsers]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return AdminUsers(items: items, total: items.length);
+  }
+
+  /// Uydurma kişiler; gerçek kullanıcı verisi değildir.
+  static final _demoUsers = [
+    AdminUser(
+      id: 'demo-user-1',
+      fullName: 'Zeynep Aydın',
+      email: 'zeynep@ornek.test',
+      onboardingCompleted: true,
+      createdAt: DateTime(2026, 11, 28, 19, 10),
+    ),
+    AdminUser(
+      id: 'demo-user-2',
+      fullName: 'Can Öztürk',
+      email: 'can@ornek.test',
+      onboardingCompleted: true,
+      createdAt: DateTime(2026, 11, 25, 12, 30),
+    ),
+    AdminUser(
+      id: 'demo-user-3',
+      fullName: '',
+      email: 'misafir@ornek.test',
+      onboardingCompleted: false,
+      createdAt: DateTime(2026, 11, 22, 8, 45),
+    ),
+  ];
 
   static List<ReviewEvent> _demoEvents() => [
     ReviewEvent(

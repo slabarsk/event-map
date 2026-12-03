@@ -124,7 +124,7 @@ flutter run
 
 **Admin paneli (web):**
 
-Organizatör başvuruları `/#/admin` adresindeki panelden onaylanır ya da reddedilir. Panel aynı Flutter uygulamasının parçasıdır (`app/lib/features/admin/`); yalnızca `role = 'admin'` olan hesaplar girebilir, diğerleri ana akışa yönlendirilir. Okuma `profiles_select_admin_organizers` RLS politikasıyla, karar `set_organizer_status` RPC'siyle yapılır. Admin yalnızca organizatör profillerini ve organizatörlerin e-postasını (`admin_organizer_email`) görür; normal kullanıcıların verisi panele açılmaz.
+Organizatör başvuruları `/#/admin` adresindeki panelden onaylanır ya da reddedilir. Panel aynı Flutter uygulamasının parçasıdır (`app/lib/features/admin/`); yalnızca `role = 'admin'` olan hesaplar girebilir, diğerleri ana akışa yönlendirilir. Okuma `profiles_select_admin_organizers` RLS politikasıyla, karar `set_organizer_status` RPC'siyle yapılır. Admin organizatör profillerini ve organizatörlerin e-postasını (`admin_organizer_email`) görür. **Kullanıcılar** sayfası (`/#/admin/users`) kayıtlı normal kullanıcıları listeler; bu liste `admin_list_users` RPC'sinden gelir ve yalnızca ad, e-posta, kayıt tarihi ve onboarding durumunu içerir. `profiles` RLS'i admin için organizatör satırlarıyla sınırlı kalır; kullanıcı tercihleri, bildirim ayarları ve KVKK onay zamanı panele açılmaz. Organizatör ve admin hesapları bu listede yer almaz.
 
 ```bash
 cd app
