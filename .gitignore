@@ -27,3 +27,6 @@ supabase/.temp/
 .DS_Store
 .idea/
 .vscode/
+
+# Eval: Claude yanıt önbelleği (yerel; tekrar çalıştırmayı ücretsiz yapar)
+eval/cache/
