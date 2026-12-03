@@ -12,23 +12,19 @@
 // Kullanıcı konumu yalnızca bu sorguda kullanılır, saklanmaz ve loglanmaz.
 
 import Anthropic from "npm:@anthropic-ai/sdk@1.14.0";
-import { zodOutputFormat } from "npm:@anthropic-ai/sdk@1.14.0/helpers/zod";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
-import { z } from "npm:zod@4.6.7";
 
+import { claudeFilter, DEFAULT_MODEL } from "./claude.ts";
 import {
-  CATEGORIES,
   clampRadius,
   DEFAULT_RADIUS_M,
   filterLabels,
   ruleBasedFilter,
-  sanitizeFilter,
   type SearchFilter,
-  TIME_WINDOWS,
   timeWindow,
 } from "./filter.ts";
 
-const MODEL = Deno.env.get("NL_SEARCH_MODEL") ?? "claude-haiku-5-5";
+const MODEL = Deno.env.get("NL_SEARCH_MODEL") ?? DEFAULT_MODEL;
 const MAX_QUERY_LENGTH = 300;
 
 const cors = {
@@ -37,25 +33,6 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const FilterSchema = z.object({
-  categories: z.array(z.enum(CATEGORIES)),
-  free_only: z.boolean(),
-  max_price: z.number().nullable(),
-  time_window: z.enum(TIME_WINDOWS),
-  near_me: z.boolean(),
-  radius_m: z.number().nullable(),
-});
-
-const SYSTEM = `Sen İzmir etkinlik haritası uygulamasının arama ayrıştırıcısısın. Kullanıcının Türkçe (bazen İngilizce) sorusunu etkinlik filtresine çevirirsin. Yalnızca soruda açıkça istenen ya da güçlü biçimde ima edilen filtreleri doldur; tahmin yürütme.
-
-Alanlar:
-- categories: concert (konser, canlı müzik, caz, opera dışı müzik), theatre (tiyatro, opera, bale, müzikal), exhibition (sergi, müze, galeri), festival, standup (stand-up, komedi), workshop (atölye, kurs), cinema (film, gösterim), talk (söyleşi, konferans, panel), sports (spor, maç, koşu, yoga), family (çocuk, aile), party (parti, DJ), other. Kategori belirtilmemişse boş liste.
-- free_only: "ücretsiz", "bedava", "parasız" gibi ifadelerde true.
-- max_price: "200 TL altı", "en fazla 300 lira" gibi bir üst sınır varsa TL cinsinden sayı; yoksa null. "Ucuz" gibi belirsiz ifadeler için null.
-- time_window: tonight (bu akşam, bu gece, akşam), today (bugün), tomorrow (yarın, yarın akşam), this_weekend (hafta sonu, cumartesi, pazar), this_week (bu hafta), upcoming (zaman belirtilmemiş).
-- near_me: "yakınımda", "yakında", "civarda", "etrafımda", "yürüme mesafesinde" ya da bir mesafe verildiyse true. Bir semt adı (ör. Alsancak) tek başına near_me değildir.
-- radius_m: mesafe verildiyse metre ("3 km" -> 3000, "yürüme mesafesi" -> 1500); yoksa null.`;
-
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -63,32 +40,12 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-/** İstanbul saatiyle "26 Kasım 2026 Perşembe 14:05" — "bu akşam" gibi ifadeler için bağlam. */
-function istanbulNow(now: Date): string {
-  return new Intl.DateTimeFormat("tr-TR", {
-    timeZone: "Europe/Istanbul",
-    dateStyle: "full",
-    timeStyle: "short",
-  }).format(now);
-}
-
 async function parseWithClaude(query: string, now: Date): Promise<SearchFilter | null> {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) return null;
   const client = new Anthropic({ apiKey, timeout: 8_000, maxRetries: 1 });
   try {
-    const response = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 2048,
-      system: SYSTEM,
-      output_config: { effort: "low", format: zodOutputFormat(FilterSchema) },
-      messages: [{
-        role: "user",
-        content: `Şu an (İzmir): ${istanbulNow(now)}\nSoru: ${query}`,
-      }],
-    });
-    if (response.stop_reason === "refusal" || !response.parsed_output) return null;
-    return sanitizeFilter(response.parsed_output);
+    return await claudeFilter(client, query, now, MODEL);
   } catch (error) {
     // Ayrıntı loglanır ama soru metni loglanmaz (kişisel veri içerebilir).
     if (error instanceof Anthropic.RateLimitError) {
