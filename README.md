@@ -16,6 +16,7 @@
 - Yapılandırılmış çıkarım: ad, tarih, mekân, fiyat
 - Harita pinleri, filtreler ve "near me tonight" araması
 - Organizatör girişi ve etkinlik gönderme; kullanıcılar için kayıtlı etkinlikler
+- Etkinlik detay sayfası (`/event/<id>`): tarih, mekân, fiyat, bilet ve kaynak bağlantıları; karta ya da listedeki etkinliğe dokununca açılır, veriyi `event_detail` RPC'siyle Supabase'den kimliğiyle okur
 - Kaynaklar arası duplicate birleştirme
 
 ## Mimari
@@ -48,7 +49,7 @@ Detaylı diyagramlar (mimari, veri modeli, akışlar): [roadmap/architecture.htm
 ```
 app/                    Flutter uygulaması (mobil + web)
 supabase/
-  migrations/           Şema, RLS politikaları, events_near RPC
+  migrations/           Şema, RLS politikaları, events_near ve event_detail RPC'leri
   functions/            Edge Functions: nl-search, ingest-share, lookup-price, delete-account
 crawler/
   sources/              Kaynak başına bir adapter
@@ -92,7 +93,7 @@ supabase start
 supabase db reset           # migration'lar + seed
 ```
 
-**Veritabanı testleri** (RLS, `events_near`):
+**Veritabanı testleri** (RLS, `events_near`, `event_detail`):
 
 ```bash
 supabase test db

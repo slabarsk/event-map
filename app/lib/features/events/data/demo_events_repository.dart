@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import '../domain/event.dart';
+import '../domain/event_detail.dart';
 import '../domain/event_format.dart';
 import 'events_repository.dart';
 
@@ -22,10 +23,7 @@ class DemoEventsRepository implements EventsRepository {
     LatLng? location,
     int? radiusM,
   }) async {
-    final dayStart = EventFormat.istanbulDayStart(_clock());
-    final events = [
-      for (final (i, s) in _seed.indexed) s.toEvent('seed-${i + 1}', dayStart),
-    ];
+    final events = _events();
     // events_near ile aynı süzgeç: bitişi (yoksa başlangıç + 3 saat) from'dan
     // sonra olanlar; to verildiyse ondan önce başlayanlar.
     return events.where((e) {
@@ -46,6 +44,21 @@ class DemoEventsRepository implements EventsRepository {
       final end = e.endsAt ?? e.startsAt.add(const Duration(hours: 3));
       return !end.isBefore(from) && (to == null || !e.startsAt.isAfter(to));
     }).toList()..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+  }
+
+  @override
+  Future<EventDetail?> detail(String id) async {
+    for (final e in _events()) {
+      if (e.id == id) return EventDetail(event: e);
+    }
+    return null;
+  }
+
+  List<MapEvent> _events() {
+    final dayStart = EventFormat.istanbulDayStart(_clock());
+    return [
+      for (final (i, s) in _seed.indexed) s.toEvent('seed-${i + 1}', dayStart),
+    ];
   }
 }
 

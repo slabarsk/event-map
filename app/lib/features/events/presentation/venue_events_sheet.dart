@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/catalog.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
@@ -109,9 +112,13 @@ class EventCard extends StatelessWidget {
     required this.now,
     this.showVenue = false,
     this.footer,
+    this.onTap,
   });
   final MapEvent event;
   final DateTime now;
+
+  /// Karta dokununca ne olacağı; verilmezse etkinlik detay sayfası açılır.
+  final VoidCallback? onTap;
 
   /// Mekân sayfası dışındaki listelerde (arama, kayıtlı) mekân adı da yazılır.
   final bool showVenue;
@@ -125,6 +132,24 @@ class EventCard extends StatelessWidget {
     final cat = eventCategoryOf(event.category);
     final badge = EventFormat.priceBadge(event);
     final registration = EventFormat.registrationBadge(event);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        key: ValueKey('event-card-${event.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap ?? () => context.push(Routes.eventPath(event.id)),
+        child: _card(context, text, cat, badge, registration),
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    TextTheme text,
+    EventCategory cat,
+    String? badge,
+    String? registration,
+  ) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
       radius: 24,

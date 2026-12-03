@@ -205,6 +205,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 - `sources`, `crawl_runs` (sayaçlar, hatalar, token/maliyet), `saved_events`
 - **RLS:** published etkinlikleri herkes okur. `saved_events` yalnızca sahibine açık. Organizatör yalnızca kendi `pending` kayıtlarını görür.
 - RPC: `events_near(lat, lng, radius_m, from, to, categories[], max_price)`
+- RPC: `event_detail(event_id)`: tek etkinlik ve kaynak bağlantıları (detay sayfası); zaman penceresi yok, görünürlüğü `events` RLS'i belirler
 
 **Yapılacaklar:**
 

@@ -40,6 +40,34 @@ abstract final class EventFormat {
     return '$label $time';
   }
 
+  /// "Bugün" ya da "Yarın"; daha uzaktaki günler için null (tam tarih zaten
+  /// yazıyor).
+  static String? relativeDay(DateTime startsAt, {required DateTime now}) {
+    final diff =
+        istanbulDayStart(startsAt).difference(istanbulDayStart(now)).inHours ~/
+        24;
+    return switch (diff) {
+      0 => 'Bugün',
+      1 => 'Yarın',
+      _ => null,
+    };
+  }
+
+  /// Detay ekranı için tam tarih: "12 Aralık Cuma · 20:00–22:00". Bitiş başka
+  /// güne sarkıyorsa ikinci gün de yazılır.
+  static String fullDate(DateTime startsAt, {DateTime? endsAt}) {
+    final s = toIstanbul(startsAt);
+    final day = DateFormat('d MMMM EEEE', 'tr');
+    final time = DateFormat.Hm('tr');
+    final head = '${day.format(s)} · ${time.format(s)}';
+    if (endsAt == null || !endsAt.isAfter(startsAt)) return head;
+    final e = toIstanbul(endsAt);
+    if (e.year == s.year && e.month == s.month && e.day == s.day) {
+      return '$head–${time.format(e)}';
+    }
+    return '$head – ${day.format(e)} ${time.format(e)}';
+  }
+
   /// "Ücretsiz", "250 ₺", "250–450 ₺" ya da "Fiyat bilinmiyor".
   static String price(MapEvent e) {
     final min = e.priceMin;

@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import '../domain/event.dart';
+import '../domain/event_detail.dart';
 
 /// Ekranlarda doğrudan gösterilebilen, Türkçe mesajlı veri hatası.
 class EventsFailure implements Exception {
@@ -24,4 +25,8 @@ abstract class EventsRepository {
     LatLng? location,
     int? radiusM,
   });
+
+  /// Tek etkinlik ve kaynakları (`event_detail` RPC). Zaman penceresi yoktur,
+  /// geçmiş etkinlik de gelir; olmayan ya da görünmeyen kimlik için null.
+  Future<EventDetail?> detail(String id);
 }
