@@ -142,11 +142,32 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _client.auth.signOut();
 
+  /// Hesabı `delete-account` Edge Function'ı siler (service-role anahtarı
+  /// yalnızca orada). Silinen hesabın oturumu kapatılır; bu da hatırlatıcı
+  /// bildirimlerini iptal eder ve router'ı karşılama ekranına götürür.
   @override
   Future<void> deleteAccount() async {
-    await _guard(() => _client.functions.invoke('delete-account'));
-    await _client.auth.signOut();
+    try {
+      await _client.functions.invoke('delete-account');
+    } catch (e) {
+      throw AuthFailure(deleteAccountErrorMessage(e));
+    }
+    try {
+      // Yerel oturum hemen silinir; sunucu çağrısı silinmiş kullanıcı için
+      // 403/404 dönebilir ya da ağ hatası olabilir. Hesap zaten silindi.
+      await _client.auth.signOut();
+    } catch (e) {
+      debugPrint('Silinen hesabın oturumu kapatılırken: $e');
+    }
   }
+
+  /// delete-account hatasının kullanıcıya gösterilecek karşılığı.
+  @visibleForTesting
+  static String deleteAccountErrorMessage(Object error) => switch (error) {
+    FunctionException(status: 401) => 'Oturumun sona ermiş. Tekrar giriş yapıp yeniden dene; hesabın silinmedi.',
+    FunctionException() => 'Hesabın şu an silinemedi, biraz sonra tekrar dene. Verilerin olduğu gibi duruyor.',
+    _ => 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene; hesabın silinmedi.',
+  };
 
   Future<AppUser> _loadProfile(User authUser) async {
     final pendingRole = _prefs.getString(_pendingRoleKey);
