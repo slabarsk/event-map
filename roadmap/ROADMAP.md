@@ -269,7 +269,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 - [ ] Akış: Instagram linki ve/veya görsel paylaşılır → `ingest-share` → Claude (görsel varsa vision ile afişi okur) → **önceden doldurulmuş onay formu** → geocode → pin.
 - [ ] Görselde insan varsa görseli saklama, yalnızca çıkarılan metni tut (rıza kuralı).
 - [ ] Beta kullanıcılarına görev listesi ver ve hataları kaydet.
-- [ ] **Hesap silme** (`delete-account`) çalışıyor olsun.
+- [x] **Hesap silme** (`delete-account`) çalışıyor olsun. Function çağıranı JWT'den doğrular (oturumsuz/anon → 401) ve kullanıcıyı service-role ile siler; profil, kayıtlı etkinlikler ve hatırlatıcılar zincirleme gider. Organizatörün yayında olmayan etkinlikleri silinir, yayındakiler sahipsiz kalır. Uygulama oturumu kapatır, cihazdaki hatırlatıcıları iptal eder ve karşılama ekranına döner. Canlıya deploy (migration + function) bekliyor.
 
 **Göster:** Beta bulguları ve yapılan düzeltmeler. Demo Day c) senaryosu çalışıyor.
 
