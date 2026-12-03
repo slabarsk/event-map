@@ -1,7 +1,8 @@
 """Duplicate merge (Stage 5).
 
-1. Aday çiftler SQL'de çıkar (`find_event_candidates`): aynı mekân ya da 200 m içinde (`ST_DWithin`),
-   başlangıç saati ±2 saat, `pg_trgm` başlık benzerliği (>= 0.25).
+1. Aday çiftler SQL'de çıkar (`find_event_candidates`): aynı mekân ya da 200 m içinde (`ST_DWithin`) ve
+   başlangıç saati ±2 saat + `pg_trgm` başlık benzerliği >= 0.25, ya da başlangıç ±30 dk (benzerlikten
+   bağımsız; farklı yazılmış başlıklar da Claude'a ulaşır).
 2. Kesin eşleşmeler (normalize başlık birebir aynı ya da benzerlik >= `DEDUP_AUTO_MERGE_SIM`) ve
    başlangıç saatleri en fazla `DEDUP_AUTO_MERGE_MAX_MINUTES` (30 dk) farklıysa Claude çağrılmadan
    otomatik birleşir. Saat farkı daha büyükse (ör. aynı oyunun matine ve akşam seansı) Claude'a sorulur.

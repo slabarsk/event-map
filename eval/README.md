@@ -55,14 +55,16 @@ adapter'ın mekânını kullanır).
 - **Fiyat:** Orta nokta mutlak/göreli hata, gerçek orta noktanın tahmin aralığına düşme oranı, aralıkların
   kesişme oranı ve ortalama aralık genişliği (aralığı genişleterek isabet "kazanılmadığını" görmek için).
 - **Duplicate:** Precision/recall üç ayrı karar için: Claude'un tüm çiftlerdeki kararı (prompt kalitesi),
-  yalnızca Claude'a gerçekten giden belirsiz çiftler ve üretim akışının tamamı (SQL eşiği ≥ 0,25 → otomatik
+  yalnızca Claude'a gerçekten giden belirsiz çiftler ve üretim akışının tamamı (SQL: benzerlik ≥ 0,25 ya da
+  başlangıç ±30 dk → otomatik
   birleşme: aynı normalize başlık ya da ≥ 0,75 **ve** başlangıç farkı ≤ 30 dk → Claude). Akış kararı
   üretimdeki `is_auto_match` fonksiyonuyla hesaplanır. Başlık benzerliği `pg_trgm`'nin Python yaklaşımıdır.
 
 ## Skor tablosu (3 Aralık 2026, son durum)
 
 Tam rapor: [results/2026-12-03-sonra.md](results/2026-12-03-sonra.md); duplicate akışı için saat kontrolü
-sonrası [results/2026-12-03-saat-kontrolu.md](results/2026-12-03-saat-kontrolu.md).
+sonrası [results/2026-12-03-saat-kontrolu.md](results/2026-12-03-saat-kontrolu.md), SQL aday eşiği sonrası
+[results/2026-12-03-sql-esigi.md](results/2026-12-03-sql-esigi.md).
 
 | Bileşen | Metrik | Sonuç |
 |---|---|---|
@@ -74,7 +76,7 @@ sonrası [results/2026-12-03-saat-kontrolu.md](results/2026-12-03-saat-kontrolu.
 | Fiyat tahmini (37) | Orta nokta medyan / ortalama göreli hata | %23 / %46 (3 koşu aralığı %32–46) |
 | | Gerçek orta nokta aralıkta / aralıklar kesişiyor | %57 / %81 |
 | Duplicate (53 çift) | Claude kararı precision / recall | %100 / %100, şema hatası 0 |
-| | Üretim akışı precision / recall | %100 / %81 (saat kontrolünden önce %93 / %81) |
+| | Üretim akışı precision / recall | %100 / %100 (ilk ölçüm %93 / %81) |
 
 ## Prompt değişiklikleri: önce / sonra
 
@@ -136,6 +138,26 @@ kaymaları aynı etkinlik sayar. Aday saati okunamazsa otomatik birleşme yapıl
 
 Maliyet: aynı başlıklı farklı saatli adaylarda çift başına bir Haiku çağrısı daha.
 
+### Kod düzeltmesi: SQL aday eşiği (`supabase/migrations/20261203120000_dedup_same_time_candidates.sql`)
+
+`find_event_candidates` başlık benzerliği < 0,25 olan adayları hiç döndürmüyordu; farklı yazılmış gerçek
+duplicate'ler ("İDSO - Florian Uhlig" ↔ "İzmir Devlet Senfoni Orkestrası 27 Kasım 2026 Konseri", 0,01) Claude'a
+ulaşmıyordu. Artık aynı mekân / 200 m içinde ve başlangıcı **±30 dk** içindeki kayıtlar benzerlikten bağımsız
+aday olur (±2 saat + ≥ 0,25 kuralı aynen duruyor). Bu adaylar otomatik birleşmez; kararı Claude verir.
+Sıralama değişmedi: benzer başlıklar önce, en fazla 5 aday.
+
+| Akış (53 çift) | Önce | Sonra |
+|---|---|---|
+| SQL'de elenen / otomatik / Claude'a giden | 13 / 1 / 39 | 4 / 1 / 48 |
+| Kaçırılan duplicate (FN) | 6 | 0 |
+| Precision / recall | %100 / %81 | %100 / %100 |
+
+Maliyet: aynı mekânda aynı saatte başka etkinlik varsa (AASSM'nin iki salonu, Fabrika'daki eş zamanlı
+atölyeler) yeni kayıt başına bir Haiku çağrısı daha; bu sette çağrı sayısı +%23. Yeni adayların hepsi
+(ör. aynı saatte Büyük ve Küçük Salon konserleri, eş zamanlı iki atölye) Claude tarafından doğru ayrıldı.
+Migration canlıya `supabase db push` ile uygulanmalı; yerelde Docker olmadığı için pgTAP testi
+(`duplicate_merge_test.sql`) CI'daki `database` job'unda çalışacak.
+
 ### Değişiklik gerekmeyenler
 
 - **Çıkarım:** Zor vakalar (iptal, erteleme, yıl geçişi, ilçe/komşu il, enjeksiyon) dahil tüm etkinlikler ve
@@ -144,18 +166,15 @@ Maliyet: aynı başlıklı farklı saatli adaylarda çift başına bir Haiku ça
 
 ## Bulgular ve sonraki adımlar
 
-Prompt dışı, ölçümle görünen ve henüz açık sorunlar (otomatik birleşmedeki saat sorunu yukarıda düzeltildi):
+Prompt dışı, ölçümle görünen ve henüz açık sorunlar (otomatik birleşmedeki saat sorunu ve SQL aday eşiği
+yukarıda düzeltildi):
 
-1. **SQL başlık eşiği (≥ 0,25) gerçek duplicate'lerin %19'unu kaçırıyor:** "İDSO - Florian Uhlig" ile
-   "İzmir Devlet Senfoni Orkestrası 27 Kasım Konseri" (0,01), sanatçı adları yerine topluluk adı (0,18) gibi.
-   Claude bu 6 çiftin hepsine doğru karar verdi; aynı mekân + ±30 dk adayları benzerlikten bağımsız Claude'a
-   gönderilirse akış recall'u %81'den %100'e çıkar (çift başına bir Haiku çağrısı).
-2. **Kural tabanlı NL yedeği:** "gösterim"/"gösterisi" stand-up'a düşüyor, İngilizce kategori kelimeleri
+1. **Kural tabanlı NL yedeği:** "gösterim"/"gösterisi" stand-up'a düşüyor, İngilizce kategori kelimeleri
    (concert, theatre), "çocuğumla" ve "liradan" gibi ekler tanınmıyor, "gece kulübü" bu akşam sayılıyor.
-3. **Fiyat tahmini:** Daha iyi sonuç için prompt yerine veri: örneklerde açıklama/organizatör bilgisi, mekân
+2. **Fiyat tahmini:** Daha iyi sonuç için prompt yerine veri: örneklerde açıklama/organizatör bilgisi, mekân
    bazlı fiyat ortancası, gala/VIP gibi işaretler. Tahmin aralığı "Tahmini" rozetiyle gösterildiği için mevcut
    medyan %23 hata kabul edilebilir.
-4. **Veri seti:** Tek kişi etiketledi; çıkarım sayfaları gerçek sayfaların kopyası değil, yapılarını örnekleyen
+3. **Veri seti:** Duplicate akışı bu sette artık %100; set büyütülmeden bu sonuç genellenmemeli. Tek kişi etiketledi; çıkarım sayfaları gerçek sayfaların kopyası değil, yapılarını örnekleyen
    el yazımı sayfalar. Prompt değişiklikleri aynı setle değerlendirildi (ayrı tutma seti yok); yeni vaka
    eklendikçe set büyütülmeli. Geocoding (~30 mekân) ve Instagram (15–20 gönderi) setleri henüz yok.
 

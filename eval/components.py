@@ -156,10 +156,14 @@ def _similar(rows: list[dict[str, Any]], target: dict[str, Any], venue: str, cat
 
 # ----------------------------------------------------------------- dedup
 
+# find_event_candidates (supabase/migrations/20261203120000_dedup_same_time_candidates.sql) ile aynı.
+SQL_MIN_SIM = 0.25
+SQL_SAME_TIME_MINUTES = 30
+
 def run_dedup(*, limit: int | None, use_cache: bool) -> dict[str, Any]:
     """Her çift için iki karar ölçülür:
     - claude: Claude'un evet/hayır kararı (tüm çiftlerde, prompt kalitesi)
-    - pipeline: üretimdeki akış (SQL eşiği >= 0.25 -> otomatik: aynı normalize başlık ya da >= 0.75 ve
+    - pipeline: üretimdeki akış (SQL: benzerlik >= 0.25 ya da başlangıç ±30 dk -> otomatik: aynı normalize başlık ya da >= 0.75 ve
       başlangıç farkı <= 30 dk -> Claude)
     Başlık benzerliği pg_trgm'nin Python yaklaşımıdır (scoring.trgm_similarity)."""
     from crawler.dedup.merge import DedupAgent, is_auto_match, start_gap_minutes
@@ -186,8 +190,9 @@ def run_dedup(*, limit: int | None, use_cache: bool) -> dict[str, Any]:
             error = None
         except Exception as exc:
             said_same, error = None, f"{type(exc).__name__}: {exc}"
-        auto = is_auto_match(a["title"], b["title"], sim, start_gap_minutes(a["starts_at"], b["starts_at"]))
-        gate = sim >= 0.25
+        gap = start_gap_minutes(a["starts_at"], b["starts_at"])
+        auto = is_auto_match(a["title"], b["title"], sim, gap)
+        gate = sim >= SQL_MIN_SIM or (gap is not None and gap <= SQL_SAME_TIME_MINUTES)
         stage = "sql_reject" if not gate else "auto" if auto else "claude"
         pipeline = False if stage == "sql_reject" else True if stage == "auto" else said_same
         return {"id": row["id"], "same": row["same"], "title_sim": round(sim, 3), "stage": stage,
