@@ -56,11 +56,13 @@ adapter'ın mekânını kullanır).
   kesişme oranı ve ortalama aralık genişliği (aralığı genişleterek isabet "kazanılmadığını" görmek için).
 - **Duplicate:** Precision/recall üç ayrı karar için: Claude'un tüm çiftlerdeki kararı (prompt kalitesi),
   yalnızca Claude'a gerçekten giden belirsiz çiftler ve üretim akışının tamamı (SQL eşiği ≥ 0,25 → otomatik
-  birleşme ≥ 0,75 ya da aynı normalize başlık → Claude). Başlık benzerliği `pg_trgm`'nin Python yaklaşımıdır.
+  birleşme: aynı normalize başlık ya da ≥ 0,75 **ve** başlangıç farkı ≤ 30 dk → Claude). Akış kararı
+  üretimdeki `is_auto_match` fonksiyonuyla hesaplanır. Başlık benzerliği `pg_trgm`'nin Python yaklaşımıdır.
 
 ## Skor tablosu (3 Aralık 2026, son durum)
 
-Tam rapor: [results/2026-12-03-sonra.md](results/2026-12-03-sonra.md).
+Tam rapor: [results/2026-12-03-sonra.md](results/2026-12-03-sonra.md); duplicate akışı için saat kontrolü
+sonrası [results/2026-12-03-saat-kontrolu.md](results/2026-12-03-saat-kontrolu.md).
 
 | Bileşen | Metrik | Sonuç |
 |---|---|---|
@@ -72,7 +74,7 @@ Tam rapor: [results/2026-12-03-sonra.md](results/2026-12-03-sonra.md).
 | Fiyat tahmini (37) | Orta nokta medyan / ortalama göreli hata | %23 / %46 (3 koşu aralığı %32–46) |
 | | Gerçek orta nokta aralıkta / aralıklar kesişiyor | %57 / %81 |
 | Duplicate (53 çift) | Claude kararı precision / recall | %100 / %100, şema hatası 0 |
-| | Üretim akışı precision / recall | %93 / %81 |
+| | Üretim akışı precision / recall | %100 / %81 (saat kontrolünden önce %93 / %81) |
 
 ## Prompt değişiklikleri: önce / sonra
 
@@ -118,6 +120,22 @@ Sonuç: kalite gürültü aralığında kaldı, maliyet iki katına çıktı ve 
 salonlarındaki 700–850 TL'lik gösteriler ~1.000–2.000). Örnekler bu sinyali taşımadığı için prompt tek başına
 düzeltemiyor. Prompt geri alındı.
 
+### Kod düzeltmesi: otomatik birleşmede saat kontrolü (`crawler/dedup/merge.py`)
+
+Başlığı aynı ya da çok benzer (≥ 0,75) iki kayıt, artık yalnızca başlangıç saatleri en fazla 30 dk farklıysa
+Claude'a sorulmadan birleşir (`DEDUP_AUTO_MERGE_MAX_MINUTES`, varsayılan 30). Daha büyük farkta karar
+Claude'a gider; seans kuralı aynı gösterinin ayrı seanslarını ayrı tutar, kapı açılışı gibi ≤ 1 saatlik
+kaymaları aynı etkinlik sayar. Aday saati okunamazsa otomatik birleşme yapılmaz. Claude kararlarının koşu içi
+önbelleği de artık saati içerir: aynı başlıklı farklı seans çiftleri birbirinin kararını kullanmaz.
+
+| Akış (53 çift) | Önce | Sonra |
+|---|---|---|
+| Otomatik / Claude'a giden | 3 / 37 | 1 / 39 |
+| Yanlış birleşme (FP) | 2 (Pinokyo 11:00 / 13:00, "2. Seans") | 0 |
+| Precision / recall | %93 / %81 | %100 / %81 |
+
+Maliyet: aynı başlıklı farklı saatli adaylarda çift başına bir Haiku çağrısı daha.
+
 ### Değişiklik gerekmeyenler
 
 - **Çıkarım:** Zor vakalar (iptal, erteleme, yıl geçişi, ilçe/komşu il, enjeksiyon) dahil tüm etkinlikler ve
@@ -126,21 +144,18 @@ düzeltemiyor. Prompt geri alındı.
 
 ## Bulgular ve sonraki adımlar
 
-Prompt dışı, ölçümle görünen sorunlar (bu çalışmada kod değiştirilmedi):
+Prompt dışı, ölçümle görünen ve henüz açık sorunlar (otomatik birleşmedeki saat sorunu yukarıda düzeltildi):
 
-1. **Otomatik birleşme saat farkına bakmıyor:** Başlığı birebir aynı ya da benzerliği ≥ 0,75 olan farklı
-   seanslar (Pinokyo 11:00 / 13:00, "2. Seans") Claude'a sorulmadan birleşiyor: akıştaki 2 yanlış pozitifin
-   ikisi de bu. Otomatik birleşmeyi başlangıç saatleri aynı (ya da ≤ 30 dk) olan çiftlerle sınırlamak yeterli.
-2. **SQL başlık eşiği (≥ 0,25) gerçek duplicate'lerin %19'unu kaçırıyor:** "İDSO - Florian Uhlig" ile
+1. **SQL başlık eşiği (≥ 0,25) gerçek duplicate'lerin %19'unu kaçırıyor:** "İDSO - Florian Uhlig" ile
    "İzmir Devlet Senfoni Orkestrası 27 Kasım Konseri" (0,01), sanatçı adları yerine topluluk adı (0,18) gibi.
    Claude bu 6 çiftin hepsine doğru karar verdi; aynı mekân + ±30 dk adayları benzerlikten bağımsız Claude'a
    gönderilirse akış recall'u %81'den %100'e çıkar (çift başına bir Haiku çağrısı).
-3. **Kural tabanlı NL yedeği:** "gösterim"/"gösterisi" stand-up'a düşüyor, İngilizce kategori kelimeleri
+2. **Kural tabanlı NL yedeği:** "gösterim"/"gösterisi" stand-up'a düşüyor, İngilizce kategori kelimeleri
    (concert, theatre), "çocuğumla" ve "liradan" gibi ekler tanınmıyor, "gece kulübü" bu akşam sayılıyor.
-4. **Fiyat tahmini:** Daha iyi sonuç için prompt yerine veri: örneklerde açıklama/organizatör bilgisi, mekân
+3. **Fiyat tahmini:** Daha iyi sonuç için prompt yerine veri: örneklerde açıklama/organizatör bilgisi, mekân
    bazlı fiyat ortancası, gala/VIP gibi işaretler. Tahmin aralığı "Tahmini" rozetiyle gösterildiği için mevcut
    medyan %23 hata kabul edilebilir.
-5. **Veri seti:** Tek kişi etiketledi; çıkarım sayfaları gerçek sayfaların kopyası değil, yapılarını örnekleyen
+4. **Veri seti:** Tek kişi etiketledi; çıkarım sayfaları gerçek sayfaların kopyası değil, yapılarını örnekleyen
    el yazımı sayfalar. Prompt değişiklikleri aynı setle değerlendirildi (ayrı tutma seti yok); yeni vaka
    eklendikçe set büyütülmeli. Geocoding (~30 mekân) ve Instagram (15–20 gönderi) setleri henüz yok.
 

@@ -2,8 +2,9 @@
 
 1. Aday çiftler SQL'de çıkar (`find_event_candidates`): aynı mekân ya da 200 m içinde (`ST_DWithin`),
    başlangıç saati ±2 saat, `pg_trgm` başlık benzerliği (>= 0.25).
-2. Kesin eşleşmeler (normalize başlık birebir aynı ya da benzerlik >= `DEDUP_AUTO_MERGE_SIM`)
-   Claude çağrılmadan otomatik birleşir.
+2. Kesin eşleşmeler (normalize başlık birebir aynı ya da benzerlik >= `DEDUP_AUTO_MERGE_SIM`) ve
+   başlangıç saatleri en fazla `DEDUP_AUTO_MERGE_MAX_MINUTES` (30 dk) farklıysa Claude çağrılmadan
+   otomatik birleşir. Saat farkı daha büyükse (ör. aynı oyunun matine ve akşam seansı) Claude'a sorulur.
 3. Belirsiz adaylara Claude (`SameEvent` structured output) evet/hayır kararı verir.
 4. Eşleşme bulunduğunda kaynaklar `event_sources` altında toplanır; mevcut kaydın eksik alanları
    (açıklama, bilet/görsel linki) ve daha güvenilir fiyat bilgisi (`listed` > `looked_up` > `estimated`)
@@ -13,13 +14,14 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime
 from typing import Any, Callable, Literal
 
 import anthropic
 from pydantic import BaseModel
 
 from .. import db
-from ..config import DEDUP_AUTO_MERGE_SIM, MODEL_FAST
+from ..config import DEDUP_AUTO_MERGE_MAX_MINUTES, DEDUP_AUTO_MERGE_SIM, MODEL_FAST
 from ..models import NormalizedEvent, Usage
 
 log = logging.getLogger(__name__)
@@ -52,6 +54,34 @@ class SameEvent(BaseModel):
 
 def normalize_title(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (text or "").translate(_TR_MAP).lower()).strip()
+
+
+def start_gap_minutes(a: datetime | str | None, b: datetime | str | None) -> float | None:
+    """İki başlangıç zamanı arasındaki fark (dakika). Biri yoksa ya da okunamıyorsa None."""
+    try:
+        da = a if isinstance(a, datetime) else datetime.fromisoformat(str(a))
+        db_ = b if isinstance(b, datetime) else datetime.fromisoformat(str(b))
+        return abs((da - db_).total_seconds()) / 60
+    except (TypeError, ValueError):
+        return None
+
+
+def is_auto_match(
+    title_a: str,
+    title_b: str,
+    title_sim: float,
+    gap_minutes: float | None,
+    *,
+    sim_threshold: float = DEDUP_AUTO_MERGE_SIM,
+    max_gap_minutes: float = DEDUP_AUTO_MERGE_MAX_MINUTES,
+) -> bool:
+    """Claude'a sormadan birleştirilecek kadar kesin mi: başlık aynı/çok benzer VE saat neredeyse aynı.
+    Saat bilinmiyorsa otomatik birleşme yapılmaz (karar Claude'a kalır)."""
+    norm_a = normalize_title(title_a)
+    same_title = bool(norm_a) and norm_a == normalize_title(title_b)
+    if not (same_title or title_sim >= sim_threshold):
+        return False
+    return gap_minutes is not None and gap_minutes <= max_gap_minutes
 
 
 def enrich_patch(existing: dict[str, Any], ev: NormalizedEvent) -> dict[str, Any]:
@@ -103,7 +133,7 @@ class DedupAgent:
         self.auto_threshold = auto_threshold
         self.candidates_fn = candidates_fn or db.find_event_candidates
         self.usage = Usage()
-        self._decisions: dict[tuple[str, str], bool] = {}
+        self._decisions: dict[tuple, bool] = {}
 
     def find_duplicate(
         self,
@@ -114,17 +144,17 @@ class DedupAgent:
     ) -> tuple[str | None, MatchKind]:
         """Veritabanında aynı etkinlik varsa `(event_id, 'auto' | 'claude')`, yoksa `(None, 'none')` döner."""
         candidates = self.candidates_fn(ev.title, ev.starts_at.isoformat(), venue_id, exclude_id)
-        norm_new = normalize_title(ev.title)
 
         for cand in candidates:
             cand_id = cand["id"]
             if exclude_id and cand_id == exclude_id:
                 continue
             sim = float(cand.get("title_sim") or 0.0)
-            norm_cand = normalize_title(cand.get("title") or "")
+            gap = start_gap_minutes(ev.starts_at, cand.get("starts_at"))
 
-            if (norm_new and norm_new == norm_cand) or sim >= self.auto_threshold:
-                log.info("otomatik duplicate eşleşmesi (sim=%.2f): '%s' == '%s'", sim, ev.title, cand.get("title"))
+            if is_auto_match(ev.title, cand.get("title") or "", sim, gap, sim_threshold=self.auto_threshold):
+                log.info("otomatik duplicate eşleşmesi (sim=%.2f, fark=%s dk): '%s' == '%s'",
+                         sim, gap, ev.title, cand.get("title"))
                 return cand_id, "auto"
 
             if self._ask_claude(ev, cand):
@@ -136,7 +166,11 @@ class DedupAgent:
     def _ask_claude(self, ev: NormalizedEvent, cand: dict[str, Any]) -> bool:
         if self.claude is None:
             return False
-        key = tuple(sorted((normalize_title(ev.title), normalize_title(cand.get("title") or ""))))
+        # Saat de anahtarda: aynı başlıklı farklı seans çiftleri birbirinin kararını kullanmasın.
+        key = tuple(sorted((
+            (normalize_title(ev.title), ev.starts_at.isoformat()),
+            (normalize_title(cand.get("title") or ""), str(cand.get("starts_at"))),
+        )))
         if key in self._decisions:
             return self._decisions[key]
 

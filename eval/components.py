@@ -159,10 +159,10 @@ def _similar(rows: list[dict[str, Any]], target: dict[str, Any], venue: str, cat
 def run_dedup(*, limit: int | None, use_cache: bool) -> dict[str, Any]:
     """Her çift için iki karar ölçülür:
     - claude: Claude'un evet/hayır kararı (tüm çiftlerde, prompt kalitesi)
-    - pipeline: üretimdeki akış (SQL eşiği >= 0.25 -> otomatik >= 0.75 ya da aynı normalize başlık -> Claude)
+    - pipeline: üretimdeki akış (SQL eşiği >= 0.25 -> otomatik: aynı normalize başlık ya da >= 0.75 ve
+      başlangıç farkı <= 30 dk -> Claude)
     Başlık benzerliği pg_trgm'nin Python yaklaşımıdır (scoring.trgm_similarity)."""
-    from crawler.config import DEDUP_AUTO_MERGE_SIM
-    from crawler.dedup.merge import DedupAgent, normalize_title
+    from crawler.dedup.merge import DedupAgent, is_auto_match, start_gap_minutes
     from crawler.models import NormalizedEvent
 
     rows = _limit(read_jsonl(DATASETS / "dedup.jsonl"), limit)
@@ -186,7 +186,7 @@ def run_dedup(*, limit: int | None, use_cache: bool) -> dict[str, Any]:
             error = None
         except Exception as exc:
             said_same, error = None, f"{type(exc).__name__}: {exc}"
-        auto = normalize_title(a["title"]) == normalize_title(b["title"]) or sim >= DEDUP_AUTO_MERGE_SIM
+        auto = is_auto_match(a["title"], b["title"], sim, start_gap_minutes(a["starts_at"], b["starts_at"]))
         gate = sim >= 0.25
         stage = "sql_reject" if not gate else "auto" if auto else "claude"
         pipeline = False if stage == "sql_reject" else True if stage == "auto" else said_same

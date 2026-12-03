@@ -26,6 +26,9 @@ PRICE_SEARCH = os.getenv("PRICE_SEARCH", "1") != "0"
 # Duplicate merge: pg_trgm başlık benzerliği bu değer ve üzerindeyse Claude'a
 # sormadan otomatik birleşir. Alt eşik (0.25) SQL'de find_event_candidates içindedir.
 DEDUP_AUTO_MERGE_SIM = float(os.getenv("DEDUP_AUTO_MERGE_SIM", "0.75"))
+# Otomatik birleşme için başlangıç saatleri en fazla bu kadar farklı olabilir (dakika). Daha büyük
+# farkta başlık aynı olsa bile karar Claude'a gider: aynı gösterinin ayrı seansları birleşmesin.
+DEDUP_AUTO_MERGE_MAX_MINUTES = float(os.getenv("DEDUP_AUTO_MERGE_MAX_MINUTES", "30"))
 
 # Maliyet hesabı için $/1M token. Tanımlı değilse crawl_runs.cost_usd boş kalır.
 # Güncel fiyatlar için Anthropic fiyat sayfasına bakın; kodda sabit tutulmaz.
