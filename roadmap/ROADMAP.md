@@ -256,8 +256,10 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 | Geocoding | ~30 mekân | Metre cinsinden sapma |
 | Instagram paylaşımı | 15–20 gönderi | Doğru pin oranı |
 
-- [ ] Test setlerini hazırla ve `eval/run_eval.py` ile ölç.
-- [ ] Prompt'ları iyileştir, önce/sonra skorlarını tabloya koy. Bu tablo haftalık rapordaki "işe yarayan ve yaramayan prompt'lar" bölümünün kanıtı olur.
+- [x] Test setlerini hazırla ve `eval/run_eval.py` ile ölç. Çıkarım 32 sayfa / 33 etkinlik, NL 45 soru, fiyat 37 etkinlik, duplicate 53 çift (boyutlar ve hazırlanış: [eval/README.md](../eval/README.md)). Claude yanıtları önbelleğe alınır; `--only`, `--limit`, `--no-cache`.
+- [x] Prompt'ları iyileştir, önce/sonra skorlarını tabloya koy. Bu tablo haftalık rapordaki "işe yarayan ve yaramayan prompt'lar" bölümünün kanıtı olur. İşe yarayan: dedup prompt'unda kısa gerekçe + seans kuralı (şema hatası 0, çıktı token'ı −%55). İşe yaramayan: fiyat tahmininde ortanca/ipucu prompt'u (kalite gürültü aralığında, maliyet 2×; geri alındı).
+- [ ] Ölçümde görülen prompt dışı düzeltmeler: otomatik dedup birleşmesinde saat kontrolü (2 yanlış birleşme), SQL başlık eşiğinin kaçırdığı duplicate'ler (akış recall'u %81), kural tabanlı NL yedeğinin kategori hataları (%82 tam eşleşme).
+- [ ] Geocoding (~30 mekân) ve Instagram (15–20 gönderi, `ingest-share` sonrası) setleri.
 
 **Göster:** Skor tablosu ve iyileştirme farkı.
 
