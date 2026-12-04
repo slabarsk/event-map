@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../domain/event.dart';
+import '../domain/event_detail.dart';
 import 'events_repository.dart';
 
 /// Etkinlikleri `events_near` RPC'si üzerinden okur. RPC `security invoker`
@@ -46,6 +47,27 @@ class SupabaseEventsRepository implements EventsRepository {
         );
       }
       throw const EventsFailure('Etkinlikler yüklenemedi.');
+    }
+  }
+
+  @override
+  Future<EventDetail?> detail(String id) async {
+    try {
+      final rows = await _client.rpc<List<dynamic>>(
+        'event_detail',
+        params: {'p_event_id': id},
+      );
+      if (rows.isEmpty) return null;
+      return EventDetail.fromRow(rows.first as Map<String, dynamic>);
+    } on PostgrestException catch (e) {
+      // 22P02: adres çubuğundan gelen kimlik uuid değil; böyle bir etkinlik yok.
+      if (e.code == '22P02') return null;
+      if (e.code == 'PGRST202') {
+        throw const EventsFailure(
+          'Etkinlik ayrıntısı henüz hazır değil (event_detail bulunamadı).',
+        );
+      }
+      throw const EventsFailure('Etkinlik yüklenemedi.');
     }
   }
 }

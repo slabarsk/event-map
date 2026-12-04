@@ -16,6 +16,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/events/presentation/event_detail_screen.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
@@ -45,6 +46,10 @@ abstract final class Routes {
       };
   static const notifications = '/notifications';
   static const saved = '/saved';
+
+  /// Tek etkinliğin sayfası; kimlik adresten okunur.
+  static const event = '/event/:id';
+  static String eventPath(String id) => '/event/${Uri.encodeComponent(id)}';
   static const submitEvent = '/organizer/new';
   static String search([String? query]) => query == null
       ? '/search'
@@ -129,6 +134,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               : Routes.home;
         },
         builder: (_, _) => const SubmitEventScreen(),
+      ),
+      GoRoute(
+        path: Routes.event,
+        builder: (_, s) => EventDetailScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.notifications,

@@ -2,6 +2,7 @@ import 'package:event_map/features/events/application/events_providers.dart';
 import 'package:event_map/features/events/data/demo_events_repository.dart';
 import 'package:event_map/features/events/data/events_repository.dart';
 import 'package:event_map/features/events/domain/event.dart';
+import 'package:event_map/features/events/domain/event_detail.dart';
 import 'package:event_map/features/map/presentation/map_screen.dart';
 import 'package:event_map/features/map/presentation/widgets/venue_pin.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,10 @@ class _FailingRepository implements EventsRepository {
     LatLng? location,
     int? radiusM,
   }) => Future.error(const EventsFailure('Etkinlikler yüklenemedi.'));
+
+  @override
+  Future<EventDetail?> detail(String id) =>
+      Future.error(const EventsFailure('Etkinlik yüklenemedi.'));
 }
 
 Widget _app(EventsRepository repo, {DateTime? now}) => ProviderScope(
