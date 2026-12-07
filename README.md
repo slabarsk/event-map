@@ -124,6 +124,8 @@ flutter pub get
 flutter run
 ```
 
+**Android APK (demo / beta):** `.github/workflows/android-apk.yml`, `main`'e gelen her `app/` değişikliğinde (ya da Actions → android-apk → Run workflow ile) canlı Supabase ve Mapbox ayarlarıyla release APK'sı derler; çalıştırmanın sayfasındaki **event-map-apk** artifact'ından indirilir. Lokal makinede Android SDK gerekmez. APK debug anahtarıyla imzalıdır; telefona "bilinmeyen kaynaklardan yükleme" izniyle kurulur, mağaza dağıtımı için değildir.
+
 **Admin paneli (web):**
 
 Organizatör başvuruları `/#/admin` adresindeki panelden onaylanır ya da reddedilir. Panel aynı Flutter uygulamasının parçasıdır (`app/lib/features/admin/`); yalnızca `role = 'admin'` olan hesaplar girebilir, diğerleri ana akışa yönlendirilir. Okuma `profiles_select_admin_organizers` RLS politikasıyla, karar `set_organizer_status` RPC'siyle yapılır. Admin organizatör profillerini ve organizatörlerin e-postasını (`admin_organizer_email`) görür. **Kullanıcılar** sayfası (`/#/admin/users`) kayıtlı normal kullanıcıları listeler; bu liste `admin_list_users` RPC'sinden gelir ve yalnızca ad, e-posta, kayıt tarihi ve onboarding durumunu içerir. `profiles` RLS'i admin için organizatör satırlarıyla sınırlı kalır; kullanıcı tercihleri, bildirim ayarları ve KVKK onay zamanı panele açılmaz. Organizatör ve admin hesapları bu listede yer almaz.

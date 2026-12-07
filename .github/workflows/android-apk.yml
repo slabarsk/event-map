@@ -1,0 +1,56 @@
+name: android-apk
+
+# Demo ve beta için Android APK'sı derler; Actions sayfasındaki çalıştırmada
+# "event-map-apk" artifact'ı olarak indirilir. Lokal makinede Android SDK
+# gerekmez. Gerekli secret'lar: SUPABASE_URL, SUPABASE_ANON_KEY (publishable
+# anahtar), MAPBOX_PUBLIC_TOKEN (pk.). SUPABASE_SERVICE_ROLE_KEY bu derlemeye
+# ASLA girmez. Release derlemesi şimdilik debug anahtarıyla imzalanır
+# (android/app/build.gradle.kts), mağaza dağıtımı için değildir.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - app/**
+      - .github/workflows/android-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: APK derlemesi
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: event-map-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
