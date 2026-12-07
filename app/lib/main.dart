@@ -25,6 +25,8 @@ import 'features/saved/application/saved_providers.dart';
 import 'features/saved/data/saved_events_repository.dart';
 import 'features/search/application/search_providers.dart';
 import 'features/search/data/search_repository.dart';
+import 'features/share/application/share_providers.dart';
+import 'features/share/data/share_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -76,6 +78,9 @@ Future<void> main() async {
           ),
           organizerRepositoryProvider.overrideWithValue(
             SupabaseOrganizerRepository(client),
+          ),
+          shareRepositoryProvider.overrideWithValue(
+            SupabaseShareRepository(client),
           ),
         ],
       ],

@@ -215,6 +215,7 @@ class EventCard extends StatelessWidget {
                       PriceBadge(label: badge, status: event.priceStatus),
                     if (registration != null)
                       RegistrationBadge(label: registration),
+                    if (event.pending) const PendingBadge(),
                     if (event.sourceCount > 1)
                       Text(
                         '${event.sourceCount} kaynak',
@@ -340,6 +341,18 @@ class RegistrationBadge extends StatelessWidget {
     label: label,
     color: AppColors.teal,
     tooltip: 'Katılım bilet yerine başvuru formu ya da ön kayıtla.',
+  );
+}
+
+/// Kullanıcının kendi paylaşımı: admin onayına kadar yalnızca ona görünür.
+class PendingBadge extends StatelessWidget {
+  const PendingBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Pill(
+    label: 'Onay bekliyor',
+    color: AppColors.amber,
+    tooltip: 'Paylaşımın admin onayından sonra herkese açılacak.',
   );
 }
 

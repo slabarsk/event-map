@@ -27,6 +27,8 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/settings_screen.dart';
 import '../../features/saved/presentation/saved_screen.dart';
 import '../../features/search/presentation/search_screen.dart';
+import '../../features/share/application/share_providers.dart';
+import '../../features/share/presentation/share_screen.dart';
 
 abstract final class Routes {
   static const splash = '/';
@@ -51,6 +53,9 @@ abstract final class Routes {
   static const event = '/event/:id';
   static String eventPath(String id) => '/event/${Uri.encodeComponent(id)}';
   static const submitEvent = '/organizer/new';
+
+  /// Instagram'dan ekle (paylaşım menüsü de buraya açılır).
+  static const share = '/share';
   static String search([String? query]) => query == null
       ? '/search'
       : Uri(path: '/search', queryParameters: {'q': query}).toString();
@@ -71,6 +76,8 @@ final adminOnlyProvider = Provider<bool>((ref) => Env.adminOnly);
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  // Paylaşım menüsünden gönderi gelince (giriş akışı bittiyse) ekran açılır.
+  ref.listen(incomingShareProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -80,6 +87,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ref.read(authControllerProvider),
       state,
       adminOnly: ref.read(adminOnlyProvider),
+      pendingShare: ref.read(incomingShareProvider) != null,
     ),
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
@@ -135,6 +143,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
         builder: (_, _) => const SubmitEventScreen(),
       ),
+      GoRoute(path: Routes.share, builder: (_, _) => const ShareScreen()),
       GoRoute(
         path: Routes.event,
         builder: (_, s) => EventDetailScreen(id: s.pathParameters['id']!),
@@ -200,10 +209,14 @@ UserRole _authRole(GoRouterState s) => s.pathParameters['role'] == 'organizer'
 ///
 /// `/admin` altı ayrı kurallıdır: giriş yoksa admin girişi, admin değilse ana
 /// akış, admin ise panel. Admin'in açılış ekranı paneldir.
+///
+/// Paylaşım menüsünden gönderi geldiyse ([pendingShare]) giriş, KVKK onayı ve
+/// onboarding bittikten sonra paylaşım ekranı açılır.
 String? _redirect(
   AsyncValue<AppUser?> auth,
   GoRouterState state, {
   bool adminOnly = false,
+  bool pendingShare = false,
 }) {
   final path = state.uri.path;
   final atAuthFlow = path == Routes.welcome || path.startsWith('/auth/');
@@ -254,6 +267,7 @@ String? _redirect(
   if (!user.onboardingCompleted) {
     return path == Routes.onboarding ? null : Routes.onboarding;
   }
+  if (pendingShare && path != Routes.share) return Routes.share;
   if (atAuthFlow ||
       path == Routes.splash ||
       path == Routes.consent ||

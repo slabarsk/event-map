@@ -181,6 +181,8 @@ class _UserHome extends ConsumerWidget {
             context.go(Routes.map);
           },
         ),
+        const SizedBox(height: 16),
+        const _ShareCard(),
         const SizedBox(height: 28),
         SectionHeader(
           'Bu akşam',
@@ -602,6 +604,62 @@ class OrganizerStatusCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Instagram paylaşımı → pin akışının girişi.
+class _ShareCard extends StatelessWidget {
+  const _ShareCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return GestureDetector(
+      key: const ValueKey('home-share'),
+      onTap: () => context.push(Routes.share),
+      child: GlassCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFFF58529),
+                    Color(0xFFDD2A7B),
+                    Color(0xFF8134AF),
+                  ],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.add_photo_alternate_rounded,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Instagram'da bir etkinlik mi gördün?",
+                    style: text.titleSmall,
+                  ),
+                  Text(
+                    'Ekran görüntüsünü ekle, haritaya pinleyelim.',
+                    style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.inkSoft),
+          ],
+        ),
       ),
     );
   }

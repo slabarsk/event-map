@@ -10,7 +10,8 @@ import '../data/admin_repository.dart';
 import '../domain/review_event.dart';
 import 'widgets/admin_widgets.dart';
 
-/// Organizatörlerin gönderdiği etkinlikler: yayınla ya da gerekçeyle reddet.
+/// Organizatörlerin gönderdiği etkinlikler ve kullanıcıların Instagram
+/// paylaşımları: yayınla ya da gerekçeyle reddet.
 class EventReviewsScreen extends ConsumerWidget {
   const EventReviewsScreen({super.key});
 
@@ -168,10 +169,17 @@ class _ReviewCardState extends ConsumerState<_ReviewCard> {
             Icons.place_outlined,
             [?e.venueName, ?e.venueAddress].join(' · '),
           ),
-          _Line(
-            Icons.storefront_outlined,
-            [?e.organizationName, ?e.organizerName].join(' · '),
-          ),
+          if (e.isShare)
+            _Line(
+              Icons.photo_camera_outlined,
+              ['Instagram paylaşımı', ?e.organizerName].join(' · '),
+            )
+          else
+            _Line(
+              Icons.storefront_outlined,
+              [?e.organizationName, ?e.organizerName].join(' · '),
+            ),
+          if (e.sourceUrl != null) _Line(Icons.public_rounded, e.sourceUrl!),
           _Line(
             Icons.payments_outlined,
             [price, if (e.requiresRegistration) 'Başvuru ile'].join(' · '),
