@@ -154,11 +154,13 @@ Geri almak için aynı sorguda `role = 'user'` kullanılır. Rol, `authenticated
 Kullanıcı Instagram'da gönderiyi "Paylaş → Event Map" ile uygulamaya gönderir (Android) ya da ana sayfadaki "Instagram'da bir etkinlik mi gördün?" kartından `/share` ekranını açar. Instagram paylaşımı yalnızca bağlantı verir ve bağlantı sunucuda okunmaz (scraping yok), bu yüzden afişin / gönderinin ekran görüntüsü ya da açıklama metni eklenir. `ingest-share` Edge Function'ı Claude ile taslak çıkarır, mekânı kayıtlı mekânlarla eşleştirir, bulamazsa Mapbox ile konum önerir; veritabanına yazmaz, görseli saklamaz. Kullanıcı onay formunda düzeltip gönderince `submit_shared_event` etkinliği `pending` yazar: pin paylaşana hemen (bekliyor rozetiyle), herkese admin panelindeki **Etkinlik onayları**ndan yayınlandıktan sonra görünür.
 
 ```bash
-supabase db push                                   # 20261207000000_shared_events.sql
+supabase db push --remote                          # 20261207000000_shared_events.sql (bayraksız komut lokal stack'e gider)
 supabase secrets set ANTHROPIC_API_KEY=... MAPBOX_SECRET_TOKEN=...
 supabase functions deploy ingest-share
 deno test supabase/functions                       # function testleri, ağ yok
 ```
+
+`db push --remote` pooler'a bağlanırken "Initialising login role..."da takılır ya da zaman aşımına düşerse migration HTTPS üzerinden uygulanabilir: dosya `supabase db query --remote -f <dosya>.sql` ile çalıştırılır, ardından sürüm `supabase_migrations.schema_migrations` tablosuna aynı yoldan eklenir (`supabase migration list --remote` ile kontrol edilir).
 
 **Eval:** (ayrıntı ve skor tablosu: [eval/README.md](eval/README.md))
 
