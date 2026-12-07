@@ -18,9 +18,12 @@ class VenuePin extends StatelessWidget {
   Widget build(BuildContext context) {
     final cat = eventCategoryOf(group.first.category);
     final count = group.events.length;
+    final pending = group.events.any((e) => e.pending);
     return Semantics(
       button: true,
-      label: '${group.venueName}, $count etkinlik. İlki: ${group.first.title}',
+      label:
+          '${group.venueName}, $count etkinlik. İlki: ${group.first.title}'
+          '${pending ? '. Onay bekleyen paylaşımın var' : ''}',
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -59,6 +62,26 @@ class VenuePin extends StatelessWidget {
                 ),
               ],
             ),
+            if (pending)
+              Positioned(
+                left: 0,
+                top: 0,
+                child: Container(
+                  key: const ValueKey('pin-pending'),
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: AppColors.amber,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: const Icon(
+                    Icons.hourglass_top_rounded,
+                    size: 11,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             if (count > 1)
               Positioned(
                 right: 0,

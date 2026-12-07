@@ -270,9 +270,9 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 
 **Hedef:** 5 gerçek kullanıcı, bulgular ve düzeltmeler.
 
-- [ ] **Share intent'i tamamla:** Paket olarak `receive_sharing_intent`. Demo için Android'e öncelik ver. iOS Share Extension zaman kalırsa yapılır.
-- [ ] Akış: Instagram linki ve/veya görsel paylaşılır → `ingest-share` → Claude (görsel varsa vision ile afişi okur) → **önceden doldurulmuş onay formu** → geocode → pin.
-- [ ] Görselde insan varsa görseli saklama, yalnızca çıkarılan metni tut (rıza kuralı).
+- [x] **Share intent:** `receive_sharing_intent` ile Android'de metin (gönderi bağlantısı) ve görsel paylaşımı alınır; uygulama kapalıyken gelen paylaşım giriş/onboarding sonrası açılır. Web'de ve iOS'ta ana sayfadaki "Instagram'dan ekle" ekranı kullanılır. iOS Share Extension zaman kalırsa yapılır.
+- [x] Akış: Instagram paylaşımı yalnızca bağlantı verir ve bağlantı sunucuda okunmaz; kullanıcı ekran görüntüsü ve/veya açıklama ekler → `ingest-share` → Claude (vision ile afişi okur) → mekân eşleştirme, yoksa Mapbox önerisi → **önceden doldurulmuş onay formu** → `submit_shared_event` (pending) → pin paylaşana hemen, herkese admin onayından sonra. Canlıya migration + function deploy bekliyor.
+- [x] Görsel hiç saklanmaz (yalnızca taslak isteğinde Claude'a gider); insan tespiti gerekmez.
 - [ ] Beta kullanıcılarına görev listesi ver ve hataları kaydet.
 - [x] **Hesap silme** (`delete-account`) çalışıyor olsun. Function çağıranı JWT'den doğrular (oturumsuz/anon → 401) ve kullanıcıyı service-role ile siler; profil, kayıtlı etkinlikler ve hatırlatıcılar zincirleme gider. Organizatörün yayında olmayan etkinlikleri silinir, yayındakiler sahipsiz kalır. Uygulama oturumu kapatır, cihazdaki hatırlatıcıları iptal eder ve karşılama ekranına döner. Canlıya deploy (migration + function) bekliyor.
 

@@ -81,7 +81,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/nl-search/index.ts supabase/functions/delete-account/index.ts eval/nlsearch_eval.ts
+      - run: deno check supabase/functions/nl-search/index.ts supabase/functions/delete-account/index.ts supabase/functions/ingest-share/index.ts eval/nlsearch_eval.ts
       - run: deno test supabase/functions
 
   app:

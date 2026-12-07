@@ -96,7 +96,7 @@ class SupabaseAdminRepository implements AdminRepository {
           .from('events')
           .select(ReviewEvent.columns)
           .eq('status', 'pending')
-          .eq('origin', 'organizer')
+          .inFilter('origin', ['organizer', 'share'])
           .order('created_at'),
     );
     return rows.map(ReviewEvent.fromJson).toList();

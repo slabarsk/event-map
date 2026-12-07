@@ -17,16 +17,32 @@ import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/common.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/widgets/auth_widgets.dart';
+import '../../events/application/events_providers.dart';
 import '../../events/domain/event_format.dart';
 import '../../map/presentation/map_screen.dart' show izmirCenter;
+import '../../share/application/share_providers.dart';
+import '../../share/data/share_repository.dart';
+import '../../share/domain/share_models.dart';
 import '../application/organizer_providers.dart';
 import '../data/organizer_repository.dart';
 import '../domain/organizer_event.dart';
 
 /// Organizatörün etkinlik gönderme formu. Gönderilen etkinlik admin onayına
 /// kadar yalnızca organizatöre görünür. Saatler İzmir saatiyle girilir.
+///
+/// [share] verilirse form Instagram paylaşımının onay formudur: taslakla dolu
+/// açılır, her kullanıcı gönderebilir ve etkinlik `submit_shared_event` ile
+/// yazılır. Paylaşan pinini hemen görür; herkes admin onayından sonra.
 class SubmitEventScreen extends ConsumerStatefulWidget {
-  const SubmitEventScreen({super.key, this.showTiles = true, this.now});
+  const SubmitEventScreen({
+    super.key,
+    this.showTiles = true,
+    this.now,
+    this.share,
+  });
+
+  /// Paylaşım modu: kaynak bağlantısı ve Claude'un çıkardığı taslak.
+  final ShareContext? share;
 
   /// Testlerde ağ isteği atmamak için kapatılır.
   final bool showTiles;
@@ -65,13 +81,65 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
   Timer? _debounce;
 
   DateTime get _now => widget.now ?? DateTime.now();
+  bool get _sharing => widget.share != null;
+  EventPrefill? get _prefill => widget.share?.prefill;
 
   @override
   void initState() {
     super.initState();
     final local = EventFormat.toIstanbul(_now).add(const Duration(days: 1));
     _day = DateTime(local.year, local.month, local.day);
+    final p = _prefill;
+    if (p != null) _applyPrefill(p);
   }
+
+  /// Taslağı forma yazar. Geçmişte kalan tarih alınmaz (form "gelecekte olmalı"
+  /// der); bilinmeyen alanlar varsayılanında kalır.
+  void _applyPrefill(EventPrefill p) {
+    _title.text = p.title ?? '';
+    _description.text = p.description ?? '';
+    if (Catalog.categories.any((c) => c.id == p.category)) {
+      _category = p.category;
+    }
+    final start = p.startsAt;
+    if (start != null && start.isAfter(_now)) {
+      final s = EventFormat.toIstanbul(start);
+      _day = DateTime(s.year, s.month, s.day);
+      _start = TimeOfDay(hour: s.hour, minute: s.minute);
+      if (p.endsAt case final end? when end.isAfter(start)) {
+        final e = EventFormat.toIstanbul(end);
+        _end = TimeOfDay(hour: e.hour, minute: e.minute);
+      }
+    }
+    if (p.knownVenue case final v?) {
+      _venueMode = _VenueMode.existing;
+      _venue = v;
+    } else if (p.venueName != null && p.lat != null && p.lng != null) {
+      _venueMode = _VenueMode.create;
+      _venueName.text = p.venueName!;
+      _venueAddress.text = p.venueAddress ?? '';
+      _pin = LatLng(p.lat!, p.lng!);
+    } else if (p.venueName case final name?) {
+      _venueQuery.text = name;
+      _venueName.text = name;
+      _venueAddress.text = p.venueAddress ?? '';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchVenues(name);
+      });
+    }
+    _free = p.isFree;
+    if (!p.isFree) {
+      if (p.priceMin case final v?) _priceMin.text = _formatPrice(v);
+      if (p.priceMax case final v? when v != p.priceMin) {
+        _priceMax.text = _formatPrice(v);
+      }
+    }
+    _ticketUrl.text = p.ticketUrl ?? '';
+    _registration = p.requiresRegistration;
+  }
+
+  static String _formatPrice(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
   @override
   void dispose() {
@@ -176,12 +244,29 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
     );
     setState(() => _submitting = true);
     try {
+      if (_sharing) {
+        await ref
+            .read(shareRepositoryProvider)
+            .submit(draft, sourceUrl: widget.share!.sourceUrl);
+        if (!mounted) return;
+        // Bekleyen paylaşım events_near'da paylaşana döner: harita tazelenir.
+        ref.invalidate(upcomingEventsProvider);
+        ref.invalidate(mapEventsProvider);
+        showMessage(
+          context,
+          'Pin haritanda. Admin onayından sonra herkese açılacak.',
+        );
+        context.go(Routes.map);
+        return;
+      }
       await ref.read(organizerRepositoryProvider).submit(draft);
       if (!mounted) return;
       refreshOrganizer(ref);
       showMessage(context, 'Etkinliğin onaya gönderildi');
       context.canPop() ? context.pop() : context.go(Routes.home);
     } on OrganizerFailure catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    } on ShareFailure catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -218,7 +303,8 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final accent = AppColors.accentFor(UserRole.organizer);
+    final role = _sharing ? UserRole.user : UserRole.organizer;
+    final accent = AppColors.accentFor(role);
     String hm(TimeOfDay t) =>
         '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
@@ -230,10 +316,10 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go(Routes.home),
         ),
-        title: Text(trUpper('Etkinlik gönder')),
+        title: Text(trUpper(_sharing ? 'Paylaşımı onayla' : 'Etkinlik gönder')),
       ),
       body: AuroraBackground(
-        colors: AppColors.blobsFor(UserRole.organizer),
+        colors: AppColors.blobsFor(role),
         intensity: 0.6,
         child: SafeArea(
           child: Material(
@@ -249,11 +335,17 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Etkinliğin admin onayından sonra haritada yayınlanır.',
+                          _sharing
+                              ? 'Bilgileri gönderiden okuduk; kontrol edip '
+                                    'düzelt. Gönderince pin hemen senin '
+                                    'haritanda görünür, herkese admin '
+                                    'onayından sonra açılır.'
+                              : 'Etkinliğin admin onayından sonra haritada yayınlanır.',
                           style: text.bodyMedium?.copyWith(
                             color: AppColors.inkSoft,
                           ),
                         ),
+                        if (_sharing) ..._shareNotes(text),
                         const SizedBox(height: 20),
                         const SectionLabel('Etkinlik'),
                         TextFormField(
@@ -415,8 +507,10 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
                         ),
                         const SizedBox(height: 28),
                         PrimaryButton(
-                          label: 'Onaya gönder',
-                          icon: Icons.send_rounded,
+                          label: _sharing ? 'Haritaya ekle' : 'Onaya gönder',
+                          icon: _sharing
+                              ? Icons.add_location_alt_rounded
+                              : Icons.send_rounded,
                           busy: _submitting,
                           onPressed: _submit,
                         ),
@@ -430,6 +524,58 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
         ),
       ),
     );
+  }
+
+  /// Paylaşım modunda kaynak bağlantısı ve kontrol edilmesi gereken alanlar.
+  List<Widget> _shareNotes(TextTheme text) {
+    final p = _prefill;
+    final notes = <String>[
+      if (p == null) 'Gönderiden bilgi okunamadı; alanları sen doldur.',
+      if (p != null && p.inIzmir == false)
+        'Bu etkinlik İzmir dışında görünüyor; harita yalnızca İzmir içindir.',
+      if (p != null && (p.startsAt == null || !p.startsAt!.isAfter(_now)))
+        'Gönderide gelecek bir tarih ve saat bulamadık; kontrol et.',
+      if (p != null && p.venueMatch == VenueMatch.geocoded)
+        'Mekânın konumunu tahmin ettik; haritadaki işareti kontrol et.',
+      if (p != null && p.venueMatch == VenueMatch.none && p.venueName != null)
+        'Mekânı bulamadık; listeden seç ya da haritada işaretle.',
+    ];
+    final source = widget.share?.sourceUrl;
+    return [
+      if (source != null) ...[
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            const Icon(Icons.link_rounded, size: 16, color: AppColors.inkSoft),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                source,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+              ),
+            ),
+          ],
+        ),
+      ],
+      for (final n in notes) ...[
+        const SizedBox(height: 8),
+        Row(
+          key: ValueKey('share-note-$n'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 18,
+              color: AppColors.amber,
+            ),
+            const SizedBox(width: 6),
+            Expanded(child: Text(n, style: text.bodySmall)),
+          ],
+        ),
+      ],
+    ];
   }
 
   Widget _priceField(TextEditingController c, String label) => TextFormField(

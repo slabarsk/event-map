@@ -149,6 +149,17 @@ update public.profiles
 
 Geri almak için aynı sorguda `role = 'user'` kullanılır. Rol, `authenticated` kullanıcılar tarafından değiştirilemez (kolon yetkisi yok), bu yüzden bu adım yalnızca Dashboard'dan ya da `service_role` ile yapılabilir.
 
+**Instagram paylaşımı → pin:**
+
+Kullanıcı Instagram'da gönderiyi "Paylaş → Event Map" ile uygulamaya gönderir (Android) ya da ana sayfadaki "Instagram'da bir etkinlik mi gördün?" kartından `/share` ekranını açar. Instagram paylaşımı yalnızca bağlantı verir ve bağlantı sunucuda okunmaz (scraping yok), bu yüzden afişin / gönderinin ekran görüntüsü ya da açıklama metni eklenir. `ingest-share` Edge Function'ı Claude ile taslak çıkarır, mekânı kayıtlı mekânlarla eşleştirir, bulamazsa Mapbox ile konum önerir; veritabanına yazmaz, görseli saklamaz. Kullanıcı onay formunda düzeltip gönderince `submit_shared_event` etkinliği `pending` yazar: pin paylaşana hemen (bekliyor rozetiyle), herkese admin panelindeki **Etkinlik onayları**ndan yayınlandıktan sonra görünür.
+
+```bash
+supabase db push                                   # 20261207000000_shared_events.sql
+supabase secrets set ANTHROPIC_API_KEY=... MAPBOX_SECRET_TOKEN=...
+supabase functions deploy ingest-share
+deno test supabase/functions                       # function testleri, ağ yok
+```
+
 **Eval:** (ayrıntı ve skor tablosu: [eval/README.md](eval/README.md))
 
 ```bash
@@ -164,7 +175,7 @@ python -m eval.run_eval              # ölçüm (ANTHROPIC_API_KEY gerekir, yan�
 - API anahtarları repoda tutulmaz; yalnızca `.env` (bkz. `.env.example`).
 - `SUPABASE_SERVICE_ROLE_KEY` yalnızca crawler ve Edge Functions'ta kullanılır, uygulamaya girmez.
 - **KVKK:** açık rıza ve aydınlatma metni, hesap silme seçeneği, kullanıcı konumu saklanmaz.
-- Instagram scraping yapılmaz; yalnızca kullanıcının paylaştığı gönderiler işlenir.
+- Instagram scraping yapılmaz; yalnızca kullanıcının paylaştığı gönderiler işlenir. Paylaşılan görsel yalnızca taslak çıkarmak için Claude'a gider; saklanmaz ve loglanmaz.
 - Kaynak sitelerin kullanım şartlarına ve robots.txt'ye uyulur; önce resmi API/RSS.
 
 ## Ekip

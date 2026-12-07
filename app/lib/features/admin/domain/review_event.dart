@@ -16,6 +16,8 @@ class ReviewEvent {
     this.venueAddress,
     this.organizerName,
     this.organizationName,
+    this.origin = 'organizer',
+    this.sourceUrl,
   });
 
   final String id;
@@ -34,9 +36,18 @@ class ReviewEvent {
   final String? organizationName;
   final DateTime submittedAt;
 
+  /// `organizer` (organizatör formu) ya da `share` (kullanıcı paylaşımı).
+  final String origin;
+
+  /// Paylaşımda gönderinin bağlantısı (Instagram).
+  final String? sourceUrl;
+
+  bool get isShare => origin == 'share';
+
   static const columns =
       'id, title, description, starts_at, ends_at, category, price_min, '
-      'price_max, ticket_url, requires_registration, created_at, '
+      'price_max, ticket_url, requires_registration, created_at, origin, '
+      'event_sources(url), '
       'venues(name, address), '
       // events→profiles arasında created_by ve saved_events üzerinden iki
       // ilişki var; FK adı verilmezse PostgREST PGRST201 döner.
@@ -69,6 +80,11 @@ class ReviewEvent {
       organizerName: profile?['full_name'] as String?,
       organizationName: org?['name'] as String?,
       submittedAt: DateTime.parse(j['created_at'] as String).toLocal(),
+      origin: (j['origin'] as String?) ?? 'organizer',
+      sourceUrl: [
+        for (final s in (j['event_sources'] as List<dynamic>? ?? const []))
+          (s as Map<String, dynamic>)['url'] as String?,
+      ].nonNulls.where((u) => u.startsWith('http')).firstOrNull,
     );
   }
 }
