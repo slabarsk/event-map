@@ -50,7 +50,7 @@ select is(
      from public.events e join public.venues v on v.id = e.venue_id where e.id = :'sh2'),
   row('Yeni Paylaşım Galerisi', 0::numeric(10,2), 'listed')::text,
   'yeni mekân oluşturulur, ücretsiz etkinlik 0 ve listed');
-select like(
+select alike(
   (select es.url from public.event_sources es where es.event_id = :'sh2'),
   'share:%', 'bağlantı yoksa kaynak adresi share:<id> olur');
 
