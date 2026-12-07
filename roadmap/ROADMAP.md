@@ -260,7 +260,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 - [x] Test setlerini hazırla ve `eval/run_eval.py` ile ölç. Çıkarım 32 sayfa / 33 etkinlik, NL 45 soru, fiyat 37 etkinlik, duplicate 53 çift (boyutlar ve hazırlanış: [eval/README.md](../eval/README.md)). Claude yanıtları önbelleğe alınır; `--only`, `--limit`, `--no-cache`.
 - [x] Prompt'ları iyileştir, önce/sonra skorlarını tabloya koy. Bu tablo haftalık rapordaki "işe yarayan ve yaramayan prompt'lar" bölümünün kanıtı olur. İşe yarayan: dedup prompt'unda kısa gerekçe + seans kuralı (şema hatası 0, çıktı token'ı −%55). İşe yaramayan: fiyat tahmininde ortanca/ipucu prompt'u (kalite gürültü aralığında, maliyet 2×; geri alındı).
 - [x] Otomatik dedup birleşmesinde saat kontrolü: aynı başlık yalnızca başlangıç farkı ≤ 30 dk ise Claude'suz birleşir, daha büyük farkta Claude karar verir. Ayrı seansların yanlış birleşmesi 2 → 0, akış precision'ı %93 → %100.
-- [x] SQL aday eşiği: aynı mekânda ±30 dk içindeki kayıtlar başlık benzerliğinden bağımsız Claude'a gider (`20261203120000_dedup_same_time_candidates.sql`). Akış recall'u %81 → %100, precision %100. Canlıya `supabase db push` ile uygulanmalı.
+- [x] SQL aday eşiği: aynı mekânda ±30 dk içindeki kayıtlar başlık benzerliğinden bağımsız Claude'a gider (`20261203120000_dedup_same_time_candidates.sql`). Akış recall'u %81 → %100, precision %100. Canlıda uygulandı.
 - [ ] Kural tabanlı NL yedeğinin kategori hataları (%82 tam eşleşme).
 - [ ] Geocoding (~30 mekân) ve Instagram (15–20 gönderi, `ingest-share` sonrası) setleri.
 
@@ -271,10 +271,10 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 **Hedef:** 5 gerçek kullanıcı, bulgular ve düzeltmeler.
 
 - [x] **Share intent:** `receive_sharing_intent` ile Android'de metin (gönderi bağlantısı) ve görsel paylaşımı alınır; uygulama kapalıyken gelen paylaşım giriş/onboarding sonrası açılır. Web'de ve iOS'ta ana sayfadaki "Instagram'dan ekle" ekranı kullanılır. iOS Share Extension zaman kalırsa yapılır.
-- [x] Akış: Instagram paylaşımı yalnızca bağlantı verir ve bağlantı sunucuda okunmaz; kullanıcı ekran görüntüsü ve/veya açıklama ekler → `ingest-share` → Claude (vision ile afişi okur) → mekân eşleştirme, yoksa Mapbox önerisi → **önceden doldurulmuş onay formu** → `submit_shared_event` (pending) → pin paylaşana hemen, herkese admin onayından sonra. Canlıya migration + function deploy bekliyor.
+- [x] Akış: Instagram paylaşımı yalnızca bağlantı verir ve bağlantı sunucuda okunmaz; kullanıcı ekran görüntüsü ve/veya açıklama ekler → `ingest-share` → Claude (vision ile afişi okur) → mekân eşleştirme, yoksa Mapbox önerisi → **önceden doldurulmuş onay formu** → `submit_shared_event` (pending) → pin paylaşana hemen, herkese admin onayından sonra. Canlıda: migration uygulandı, `ingest-share` deploy edildi; gerçek Claude + Mapbox ile afiş ve açıklama denendi, canlı veritabanında geri alınan işlemle paylaşan/anon/admin onayı görünürlüğü doğrulandı.
 - [x] Görsel hiç saklanmaz (yalnızca taslak isteğinde Claude'a gider); insan tespiti gerekmez.
 - [ ] Beta kullanıcılarına görev listesi ver ve hataları kaydet.
-- [x] **Hesap silme** (`delete-account`) çalışıyor olsun. Function çağıranı JWT'den doğrular (oturumsuz/anon → 401) ve kullanıcıyı service-role ile siler; profil, kayıtlı etkinlikler ve hatırlatıcılar zincirleme gider. Organizatörün yayında olmayan etkinlikleri silinir, yayındakiler sahipsiz kalır. Uygulama oturumu kapatır, cihazdaki hatırlatıcıları iptal eder ve karşılama ekranına döner. Canlıya deploy (migration + function) bekliyor.
+- [x] **Hesap silme** (`delete-account`) çalışıyor olsun. Function çağıranı JWT'den doğrular (oturumsuz/anon → 401) ve kullanıcıyı service-role ile siler; profil, kayıtlı etkinlikler ve hatırlatıcılar zincirleme gider. Organizatörün yayında olmayan etkinlikleri silinir, yayındakiler sahipsiz kalır. Uygulama oturumu kapatır, cihazdaki hatırlatıcıları iptal eder ve karşılama ekranına döner. Canlıda: migration uygulandı, function deploy edildi.
 
 **Göster:** Beta bulguları ve yapılan düzeltmeler. Demo Day c) senaryosu çalışıyor.
 
