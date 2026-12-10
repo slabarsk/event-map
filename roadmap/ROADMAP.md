@@ -263,7 +263,8 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 - [x] Otomatik dedup birleşmesinde saat kontrolü: aynı başlık yalnızca başlangıç farkı ≤ 30 dk ise Claude'suz birleşir, daha büyük farkta Claude karar verir. Ayrı seansların yanlış birleşmesi 2 → 0, akış precision'ı %93 → %100.
 - [x] SQL aday eşiği: aynı mekânda ±30 dk içindeki kayıtlar başlık benzerliğinden bağımsız Claude'a gider (`20261203120000_dedup_same_time_candidates.sql`). Akış recall'u %81 → %100, precision %100. Canlıda uygulandı.
 - [ ] Kural tabanlı NL yedeğinin kategori hataları (%82 tam eşleşme).
-- [ ] Geocoding (~30 mekân) ve Instagram (15–20 gönderi, `ingest-share` sonrası) setleri.
+- [x] Geocoding seti (30 mekân, gerçek konum OSM'den). Geocoding v6 %13 isabetteydi; Search Box POI araması önce gelince %87, medyan hata 3,9 km → 66 m (`eval/README.md`).
+- [ ] Instagram seti (15–20 gerçek gönderi ekran görüntüsü).
 
 **Göster:** Skor tablosu ve iyileştirme farkı.
 

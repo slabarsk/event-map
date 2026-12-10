@@ -1,6 +1,6 @@
 # Eval: AI kalite ölçümü (Stage 6)
 
-Projedeki dört Claude bileşenini elle etiketlenmiş test setleriyle ölçer. Ölçüm **üretimdeki kodu** çağırır
+Projedeki dört Claude bileşenini ve mekân geocoding'ini elle etiketlenmiş test setleriyle ölçer. Ölçüm **üretimdeki kodu** çağırır
 (prompt'lar tek yerde durur): `crawler/extract/extractor.py`, `crawler/price/agent.py` (tahmin adımı),
 `crawler/dedup/merge.py` (Claude kararı) ve `supabase/functions/nl-search/` (`filter.ts` kural tabanlı yol,
 `claude.ts` Claude yolu). Model: `claude-haiku-5-5` (`CLAUDE_MODEL_FAST`).
@@ -24,7 +24,8 @@ pytest eval                                              # skorlama ve veri seti
 - **Önbellek:** Claude yanıtları `eval/cache/` altında (gitignore) isteğin özetiyle saklanır. Aynı prompt +
   aynı girdi tekrar ücretlendirilmez; prompt değişince yeni çağrı yapılır. Önbelleksiz tam koşu yaklaşık
   170 çağrı, ~125 bin girdi / ~30 bin çıktı token'ıdır.
-- Firecrawl, Mapbox ve canlı DB çağrılmaz: sayfalar kayıtlı, fiyat örnekleri veri setinden gelir.
+- Firecrawl ve canlı DB çağrılmaz: sayfalar kayıtlı, fiyat örnekleri veri setinden gelir. Mapbox yalnızca
+  geocoding ölçümünde ve önbelleksiz çağrılır (~30-60 istek, `MAPBOX_SECRET_TOKEN` yoksa atlanır).
 - Ağ zaman aşımı gibi hatalar örnek bazında kaydedilir ve o örnek yanlış sayılır; tekrar çalıştırınca yalnızca
   önbellekte olmayanlar çağrılır.
 
@@ -36,7 +37,8 @@ pytest eval                                              # skorlama ve veri seti
 | NL arama | `datasets/nlsearch.jsonl` | 45 soru (30–50) | Beklenen `SearchFilter` JSON'u, `claude.ts`'teki alan tanımlarına göre etiketlendi. "Şu an" sabit: 26 Kasım 2026 Perşembe 14:05. |
 | Fiyat | `datasets/price.jsonl` | 37 ölçülen etkinlik, 43 kayıt (~30) | Canlı DB anlık görüntüsü (3 Aralık 2026): fiyatı `listed`/`looked_up` olan ücretli etkinlikler, organizatör demo kayıtları hariç. Aynı oyunun başka mekândaki kaydı yalnızca örnek havuzunda (`eval: false`). |
 | Duplicate | `datasets/dedup.jsonl` | 53 çift: 31 aynı, 22 farklı (~60) | Canlı etkinliklerden kaynaklar arası farklı yazımlar (pozitif) ve aynı mekânda seri/seans/oturum ayrımları (negatif). Tüm çiftler SQL aday koşullarını (±2 saat, ≤200 m) sağlar. |
-| Geocoding, Instagram | – | – | Henüz yok (geocoding zaman kalırsa; Instagram için `ingest-share` bekleniyor). |
+| Geocoding | `datasets/geocoding.jsonl` | 30 mekân (~30) | Canlı DB'deki mekân adları ve İzmir'in bilinen kültür mekânları; gerçek konum OpenStreetMap'ten (Nominatim, `gold` alanında OSM kimliği). Her mekânın kabul eşiği türüne göre: bina 300–400 m, park/kampüs/fuar 500–1000 m, köy 2500 m. |
+| Instagram | – | – | Henüz yok: gerçek gönderi ekran görüntüleri gerekiyor (sunucu tarafında Instagram'dan veri çekilmez). |
 
 Çıkarımdaki zor vakalar: çok şehirli seanslar (yalnızca İzmir), İzmir ilçesi (Çeşme) ile komşu il (Manisa),
 yılsız tarih ve Aralık→Ocak geçişi, kapı açılış saati, `1.041 ₺` / `₺1.096,00` ayırıcıları, ücretsiz davetiye,
@@ -59,6 +61,9 @@ adapter'ın mekânını kullanır).
   başlangıç ±30 dk → otomatik
   birleşme: aynı normalize başlık ya da ≥ 0,75 **ve** başlangıç farkı ≤ 30 dk → Claude). Akış kararı
   üretimdeki `is_auto_match` fonksiyonuyla hesaplanır. Başlık benzerliği `pg_trgm`'nin Python yaklaşımıdır.
+- **Geocoding:** Crawler'ın yeni mekân için kullandığı `geocode_venue` çağrılır; dönen konumla OSM konumu
+  arasındaki kuş uçuşu mesafe. Eşik içinde oranı (doğru yer), 1 km içinde oranı, konum dönmeyen oranı,
+  medyan ve 90. yüzdelik hata.
 
 ## Skor tablosu (3 Aralık 2026, son durum)
 
@@ -164,6 +169,22 @@ Migration canlıya `supabase db push` ile uygulanmalı; yerelde Docker olmadığ
   alanlar doğru; tek hata `is_free=null` (fiyat varken). Pipeline fiyatı kullandığı için etkisiz.
 - **NL arama (Claude):** 45/45 tam eşleşme. Kural tabanlı yedek %82; hatalar prompt değil regex kaynaklı.
 
+### Geocoding (10 Aralık 2026)
+
+Tam rapor: [önce](results/2026-12-10-geocoding-v6.md) / [sonra](results/2026-12-10-geocoding-poi.md).
+
+| Yöntem | Eşik içinde | 1 km içinde | Medyan hata | 90. yüzdelik |
+|---|---|---|---|---|
+| Geocoding v6 (önce) | %13 | %27 | 3.950 m | 16.001 m |
+| Search Box POI, yoksa v6 (sonra) | **%87** | **%87** | **66 m** | 1.084 m |
+
+Geocoding v6 mekân (POI) döndürmüyor; "Ahmet Adnan Saygun Sanat Merkezi" Narlıdere'deki Ahmet Adnan Saygun
+Sokak'a, "Bademler Sanat Köyü" Bornova'daki Sanat Caddesi'ne, "Karşıyaka Çarşı" Manisa'ya düşüyordu. Crawler
+(`crawler/geocode/mapbox.py`) ve `ingest-share` artık önce Search Box API'de POI arıyor. Kalan 4 hata: Ege
+Üniversitesi AKM'nin POI kaydı yok (semt merkezine düşüyor), "Bayraklı Atatürk Kültür Merkezi" Gaziemir'deki
+aynı adlı merkeze, "Buca Kültür Merkezi" adı benzeyen bir kurs merkezine gidiyor; Tarih ve Sanat Müzesi
+eşiğin biraz dışında (1,1 km, Kültürpark içi).
+
 ## Bulgular ve sonraki adımlar
 
 Prompt dışı, ölçümle görünen ve henüz açık sorunlar (otomatik birleşmedeki saat sorunu ve SQL aday eşiği
@@ -176,7 +197,7 @@ yukarıda düzeltildi):
    medyan %23 hata kabul edilebilir.
 3. **Veri seti:** Duplicate akışı bu sette artık %100; set büyütülmeden bu sonuç genellenmemeli. Tek kişi etiketledi; çıkarım sayfaları gerçek sayfaların kopyası değil, yapılarını örnekleyen
    el yazımı sayfalar. Prompt değişiklikleri aynı setle değerlendirildi (ayrı tutma seti yok); yeni vaka
-   eklendikçe set büyütülmeli. Geocoding (~30 mekân) ve Instagram (15–20 gönderi) setleri henüz yok.
+   eklendikçe set büyütülmeli. Instagram seti (15–20 gönderi) henüz yok.
 
 ## Yeni örnek eklemek
 

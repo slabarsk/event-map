@@ -212,9 +212,42 @@ def run_dedup(*, limit: int | None, use_cache: bool) -> dict[str, Any]:
     return {"summary": summary, "items": items, "usage": claude.stats}
 
 
+# --------------------------------------------------------------- geocoding
+
+def run_geocoding(*, limit: int | None, use_cache: bool) -> dict[str, Any]:
+    """Yeni mekânın konumu: crawler'ın kullandığı geocode_venue, OSM'den alınan gerçek konumla.
+
+    Mapbox'ı gerçekten çağırır (önbellek yok; ~30-60 istek). Claude kullanılmaz.
+    """
+    if not os.getenv("MAPBOX_SECRET_TOKEN"):
+        raise SkipComponent("MAPBOX_SECRET_TOKEN tanımlı değil; geocoding ölçümü atlandı")
+    from crawler.geocode.mapbox import geocode_venue
+
+    rows = _limit(read_jsonl(DATASETS / "geocoding.jsonl"), limit)
+    stats = {"api_calls": 0, "cache_hits": 0, "input_tokens": 0, "output_tokens": 0}
+
+    def one(row: dict[str, Any]) -> dict[str, Any]:
+        base = {"id": row["id"], "name": row["name"], "address": row.get("address"),
+                "tolerance_m": row["tolerance_m"]}
+        try:
+            point = geocode_venue(row["name"], row.get("address"))
+        except Exception as exc:  # tek mekân hatası ölçümü durdurmaz
+            return {**base, "error": f"{type(exc).__name__}: {exc}", "error_m": None}
+        if point is None:
+            return {**base, "error_m": None, "label": None}
+        err = scoring.haversine_m(point.lat, point.lng, row["lat"], row["lng"])
+        return {**base, "error_m": round(err), "label": point.label,
+                "hit": err <= row["tolerance_m"]}
+
+    items = _map(one, rows)
+    summary = scoring.score_geocoding([(i["error_m"], i["tolerance_m"]) for i in items])
+    return {"summary": summary, "items": items, "usage": stats}
+
+
 COMPONENTS: dict[str, Callable[..., dict[str, Any]]] = {
     "extraction": run_extraction,
     "nlsearch": run_nlsearch,
     "price": run_price,
     "dedup": run_dedup,
+    "geocoding": run_geocoding,
 }
