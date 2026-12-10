@@ -54,6 +54,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           MAPBOX_SECRET_TOKEN: ${{ secrets.MAPBOX_SECRET_TOKEN }}
+          # crawl_runs.cost_usd için claude-haiku-5-5 fiyatı ($/1M token, istem ≤100K token).
+          # Model ya da fiyat değişirse burası güncellenir.
+          CLAUDE_PRICE_IN_PER_MTOK: "0.10"
+          CLAUDE_PRICE_OUT_PER_MTOK: "0.50"
           SOURCE: ${{ inputs.source }}
           LIMIT: ${{ inputs.limit }}
           REFRESH: ${{ inputs.refresh }}

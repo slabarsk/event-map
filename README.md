@@ -114,7 +114,14 @@ python -m crawler.run --dedup --limit 100       # mevcut etkinliklerde duplicate
 python -m pytest crawler                         # birim testleri
 ```
 
-Zamanlanmış koşu `.github/workflows/crawl.yml` ile **Cuma 06:17'de** (İzmir), haftalık sunumdan önce çalışır; maliyeti düşük tutmak için diğer günlerde yalnızca elle tetiklenir (Actions → crawl → Run workflow; `limit` ve `refresh` seçenekleriyle). Daha önce işlenmiş sayfalar yeniden çekilmez, yalnızca yeni etkinlikler Firecrawl ve Claude'a gider. Günlük toplamaya geçmek için cron satırını `17 3 * * *` yapmak yeterli. Gerekli secret'lar dosyanın başında listelidir. Her koşu `crawl_runs` tablosuna yazılır.
+Zamanlanmış koşu `.github/workflows/crawl.yml` ile **Cuma 06:17'de** (İzmir), haftalık sunumdan önce çalışır; maliyeti düşük tutmak için diğer günlerde yalnızca elle tetiklenir (Actions → crawl → Run workflow; `limit` ve `refresh` seçenekleriyle). Daha önce işlenmiş sayfalar yeniden çekilmez, yalnızca yeni etkinlikler Firecrawl ve Claude'a gider. Günlük toplamaya geçmek için cron satırını `17 3 * * *` yapmak yeterli. Gerekli secret'lar dosyanın başında listelidir. Her koşu `crawl_runs` tablosuna token sayıları ve Claude maliyetiyle (`cost_usd`, fiyatlar workflow'daki `CLAUDE_PRICE_*` değerlerinden) yazılır. Haftalık Claude harcaması:
+
+```sql
+select date_trunc('week', started_at) as hafta, s.slug,
+       sum(tokens_input) as girdi, sum(tokens_output) as cikti, sum(cost_usd) as usd
+from crawl_runs r join sources s on s.id = r.source_id
+group by 1, 2 order by 1 desc, 5 desc nulls last;
+```
 
 **Uygulama:**
 
