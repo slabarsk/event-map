@@ -252,6 +252,18 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                           alignLabelWithHint: true,
                         ),
                       ),
+                      if (!ref.watch(shareRepositoryProvider).readsPosts) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          key: const ValueKey('share-demo-note'),
+                          'Demo modu: gönderi okunmaz, her paylaşımda aynı '
+                          'örnek taslak doldurulur. Gerçek okuma canlı '
+                          'sürümde çalışır.',
+                          style: text.bodySmall?.copyWith(
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       PrimaryButton(
                         label: 'Bilgileri oku',

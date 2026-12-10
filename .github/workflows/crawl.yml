@@ -32,7 +32,8 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Kurulum ~10 dk; yedi kaynakta ilk koşu (görülmemiş sayfalar, JS detay beklemesi) 30 dk'yı aşar.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 

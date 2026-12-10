@@ -26,11 +26,18 @@ abstract class ShareRepository {
   /// `submit_shared_event`: etkinlik pending olarak yazılır; paylaşan hemen,
   /// herkes admin onayından sonra görür. Etkinlik kimliğini döndürür.
   Future<String> submit(EventDraft draft, {String? sourceUrl});
+
+  /// false ise [read] gönderiyi okumaz, sabit bir örnek taslak döndürür
+  /// (demo modu). Ekran bunu kullanıcıya söyler.
+  bool get readsPosts;
 }
 
 class SupabaseShareRepository implements ShareRepository {
   SupabaseShareRepository(this._client);
   final SupabaseClient _client;
+
+  @override
+  bool get readsPosts => true;
 
   @override
   Future<ShareReadResult> read(SharePayload payload) async {
@@ -110,6 +117,9 @@ class DemoShareRepository implements ShareRepository {
   final DateTime Function() _clock;
 
   final List<(EventDraft, String?)> submitted = [];
+
+  @override
+  bool get readsPosts => false;
 
   @override
   Future<ShareReadResult> read(SharePayload payload) async {
