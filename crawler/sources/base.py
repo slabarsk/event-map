@@ -37,11 +37,11 @@ class SourceAdapter(ABC):
         """Kaynaktaki ham öğeleri üretir. Bir öğe hata verirse atlanır, tüm koşu durmaz."""
 
 
-def _scrape(mode: str, url: str, wait_ms: int = 3000) -> tuple[str, list[str]]:
+def _scrape(mode: str, url: str, wait_ms: int | None = None) -> tuple[str, list[str]]:
     if mode == "firecrawl":
-        return fetchers.firecrawl_scrape(url)
+        return fetchers.firecrawl_scrape(url, wait_ms=wait_ms)
     if mode == "playwright":
-        return fetchers.playwright_render(url, wait_ms=wait_ms)
+        return fetchers.playwright_render(url, wait_ms=wait_ms or 3000)
     if mode == "http":
         html = fetchers.http_get(url)
         return html[: fetchers.MAX_TEXT_CHARS], fetchers.html_links(html, url)
@@ -72,6 +72,8 @@ class ListingAdapter(SourceAdapter):
     link_pattern: str = r"."
     listing_mode: str = "http"
     detail_mode: str = "firecrawl"
+    # İçeriği sayfa açıldıktan sonra yükleyen (SPA) detaylar için bekleme süresi.
+    detail_wait_ms: int | None = None
     hint: dict = {}
     allowed_hosts: frozenset[str] = frozenset()
 
@@ -106,7 +108,7 @@ class ListingAdapter(SourceAdapter):
         self.skipped = len(detail_urls) - len(new_urls)
         for url in new_urls[: self.max_items]:
             try:
-                text, _ = _scrape(self.detail_mode, url)
+                text, _ = _scrape(self.detail_mode, url, self.detail_wait_ms)
                 if not text.strip():
                     raise RuntimeError("Detay sayfası boş; yeniden denenecek")
             except Exception as exc:  # tek sayfa hatası koşuyu durdurmaz
