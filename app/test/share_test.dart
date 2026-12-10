@@ -310,10 +310,14 @@ void main() {
   group('paylaşım akışı', () {
     late DemoShareRepository shares;
 
-    Future<void> pump(WidgetTester tester, {SharePayload? initial}) async {
+    Future<void> pump(
+      WidgetTester tester, {
+      SharePayload? initial,
+      bool live = false,
+    }) async {
       await tester.binding.setSurfaceSize(const Size(800, 3200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      shares = DemoShareRepository();
+      shares = live ? _ReadingShareRepository() : DemoShareRepository();
       final router = GoRouter(
         initialLocation: '/share',
         routes: [
@@ -349,6 +353,16 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('demo modunda gönderinin okunmadığı söylenir', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const ValueKey('share-demo-note')), findsOneWidget);
+    });
+
+    testWidgets('gerçek okumada demo notu çıkmaz', (tester) async {
+      await pump(tester, live: true);
+      expect(find.byKey(const ValueKey('share-demo-note')), findsNothing);
+    });
 
     testWidgets('yalnızca bağlantıyla okunmaz, ekran görüntüsü istenir', (
       tester,
@@ -483,4 +497,11 @@ void main() {
     expect(find.textContaining('İzmir dışında'), findsOneWidget);
     expect(find.text('Başlangıç 20:00'), findsOneWidget);
   });
+}
+
+/// Gönderiyi okuyan (canlı) repository gibi davranır; ekranın demo notunu
+/// göstermediğini sınamak için.
+class _ReadingShareRepository extends DemoShareRepository {
+  @override
+  bool get readsPosts => true;
 }
