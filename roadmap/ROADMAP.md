@@ -272,7 +272,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 
 **Hedef:** 5 gerçek kullanıcı, bulgular ve düzeltmeler.
 
-- [x] **Share intent:** `receive_sharing_intent` ile Android'de metin (gönderi bağlantısı) ve görsel paylaşımı alınır; uygulama kapalıyken gelen paylaşım giriş/onboarding sonrası açılır. Web'de ve iOS'ta ana sayfadaki "Instagram'dan ekle" ekranı kullanılır. iOS Share Extension zaman kalırsa yapılır.
+- [x] **Share intent:** `receive_sharing_intent` ile Android'de metin (gönderi bağlantısı) ve görsel paylaşımı alınır; uygulama kapalıyken gelen paylaşım giriş/onboarding sonrası açılır. iOS'ta aynı akışı Share Extension sağlar (App Group, simülatörde Fotoğraflar → Paylaş → Event Map ile denendi). Web'de ana sayfadaki "Instagram'dan ekle" ekranı kullanılır.
 - [x] Akış: Instagram paylaşımı yalnızca bağlantı verir ve bağlantı sunucuda okunmaz; kullanıcı ekran görüntüsü ve/veya açıklama ekler → `ingest-share` → Claude (vision ile afişi okur) → mekân eşleştirme, yoksa Mapbox önerisi → **önceden doldurulmuş onay formu** → `submit_shared_event` (pending) → pin paylaşana hemen, herkese admin onayından sonra. Canlıda: migration uygulandı, `ingest-share` deploy edildi; gerçek Claude + Mapbox ile afiş ve açıklama denendi, canlı veritabanında geri alınan işlemle paylaşan/anon/admin onayı görünürlüğü doğrulandı.
 - [x] Görsel hiç saklanmaz (yalnızca taslak isteğinde Claude'a gider); insan tespiti gerekmez.
 - [ ] Beta kullanıcılarına görev listesi ver ve hataları kaydet.
