@@ -50,7 +50,10 @@ dependencies:
   timezone: ^0.11.2
   cupertino_ui: ^1.1.7
   image_picker: ^1.2.4
-  receive_sharing_intent: ^1.9.0
+  # Sabit sürüm: iOS Share Extension hedefi paketi
+  # ios/Flutter/ephemeral/Packages/.packages/receive_sharing_intent-1.9.0 yolundan bağlar
+  # (Runner.xcodeproj). Sürüm yükseltilirse o yol da güncellenir.
+  receive_sharing_intent: 1.9.0
 
 dev_dependencies:
   flutter_test:
