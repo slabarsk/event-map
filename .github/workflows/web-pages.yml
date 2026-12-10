@@ -1,17 +1,21 @@
-name: admin-pages
+name: web-pages
 
-# Yönetim panelini (yalnızca admin derlemesi) GitHub Pages'e yayınlar:
-#   https://slabarsk.github.io/event-map/#/admin
+# Uygulamanın web sürümünü GitHub Pages'e yayınlar:
+#   https://slabarsk.github.io/event-map/          kullanıcı uygulaması
+#   https://slabarsk.github.io/event-map/#/admin   yönetim paneli (yalnızca admin)
+# Panel aynı derlemenin parçasıdır, böylece Supabase'deki tek yönlendirme adresi
+# (https://slabarsk.github.io/event-map/) iki giriş için de yeter.
 # GitHub Pages ücretsiz planda yalnızca public repolarda çalışır; repo private
 # iken iş atlanır. Gerekli secret'lar: SUPABASE_URL, SUPABASE_ANON_KEY
-# (publishable anahtar). SUPABASE_SERVICE_ROLE_KEY bu derlemeye ASLA girmez.
+# (publishable anahtar), MAPBOX_PUBLIC_TOKEN (pk.). SUPABASE_SERVICE_ROLE_KEY bu
+# derlemeye ASLA girmez.
 
 on:
   push:
     branches: [main]
     paths:
       - app/**
-      - .github/workflows/admin-pages.yml
+      - .github/workflows/web-pages.yml
   workflow_dispatch:
 
 permissions:
@@ -20,7 +24,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: admin-pages
+  group: web-pages
   cancel-in-progress: true
 
 jobs:
@@ -38,16 +42,17 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
-      - name: Admin derlemesi
+      - name: Web derlemesi
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
         run: |
           flutter build web --release \
             --base-href "/${{ github.event.repository.name }}/" \
-            --dart-define=ADMIN_ONLY=true \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/build/web

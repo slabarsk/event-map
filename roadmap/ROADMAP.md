@@ -19,6 +19,7 @@ Stage 3 ve Stage 4 tamamlandı. Stage 5'te fiyat ajanı ve yönetim paneli canl�
 | Başvuru ile katılım | Ön kayıt ya da başvuru formuyla katılınan etkinlikler "Başvuru ile" etiketiyle gösteriliyor; bunlar için fiyat tahmini yapılmıyor. |
 | Harita | Yakınlaştırma butonları, hafif renkli altlık, mekâna dokununca açılan etkinlik listesi. |
 | Giriş | E-posta ve Google ile giriş web'de ve canlıda çalışıyor. Mobil dönüş için uygulama URL şeması iOS ve Android'de tanımlı. |
+| Web sürümü | Kullanıcı uygulaması [slabarsk.github.io/event-map](https://slabarsk.github.io/event-map/) adresinde yayında. |
 | Yönetim paneli | Web'de yayında: [slabarsk.github.io/event-map/#/admin](https://slabarsk.github.io/event-map/#/admin). Admin, organizatör başvurularını listeleyip onaylıyor ya da reddediyor. Admin olmayan hesap panelde oturum açamıyor. |
 | CI | Her PR'da crawler testleri, veritabanı (pgTAP) testleri ve Flutter analyze + test çalışıyor. Panel, `main`'e gelen uygulama değişikliklerinde GitHub Pages'e otomatik yayınlanıyor. |
 
