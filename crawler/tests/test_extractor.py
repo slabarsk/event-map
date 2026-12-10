@@ -30,7 +30,21 @@ def test_yarim_kalan_json_anlasilir_hata_verir():
     claude = FakeClaude(raw='{"events":[{"title":"Mozaik Atölyesi","description":"Uzun')
     with pytest.raises(RuntimeError, match="yarım kaldı") as exc:
         extractor.extract_events(claude, ITEM)
-    assert isinstance(exc.value.__cause__, ValidationError)
+    assert isinstance(exc.value.__cause__.__cause__, ValidationError)
+
+
+def test_bir_kez_kesilen_yanit_yeniden_denenince_basarili_olur():
+    class FlakyClaude(FakeClaude):
+        calls = 0
+
+        def parse(self, **kwargs):
+            FlakyClaude.calls += 1
+            if FlakyClaude.calls == 1:
+                ExtractionResult.model_validate_json('{"events":[{"title":"Moz')
+            return super().parse(**kwargs)
+
+    events, _ = extractor.extract_events(FlakyClaude(result=ExtractionResult(events=[_extracted()])), ITEM)
+    assert len(events) == 1 and FlakyClaude.calls == 2
 
 
 def test_cok_seansli_sayfaya_yeterli_cikti_siniri_verilir():

@@ -16,7 +16,8 @@ NEXT_WEEK = datetime.now(timezone(timedelta(hours=3))) + timedelta(days=7)
 
 
 class FakeDedupClaude:
-    def __init__(self, answers=()):
+    def __init__(self, answers=(), broken=0):
+        self.broken = broken  # ilk bu kadar çağrıda yanıt yarım kalır
         self.answers = list(answers)
         self.calls: list[str] = []
         self.messages = self
@@ -24,6 +25,9 @@ class FakeDedupClaude:
     def parse(self, *, model, max_tokens, system, messages, output_format):
         assert output_format is SameEvent
         self.calls.append(messages[0]["content"])
+        if self.broken:
+            self.broken -= 1
+            SameEvent.model_validate_json('{"same_event": false, "reasoning": "Aynı saat, ancak başlıklar')
         same = self.answers.pop(0) if self.answers else False
         return SimpleNamespace(
             parsed_output=SameEvent(same_event=same, reasoning="test kararı"),
@@ -115,6 +119,17 @@ def test_yuksek_benzerlik_bir_saat_farkta_claude_evet_derse_birlesir():
     agent = DedupAgent(claude, candidates_fn=lambda *a: [cand])
 
     assert agent.find_duplicate(_event(), "venue-aassm") == ("ev-existing", "claude")
+
+
+@pytest.mark.parametrize("broken, expected", [(1, ("ev-existing", "claude")), (2, (None, "none"))])
+def test_yarim_kalan_claude_yaniti_bir_kez_yeniden_sorulur(broken, expected):
+    """Ara sıra erken kesilen yanıt hata değil: yeniden sorulur, yine olmazsa birleştirilmez."""
+    claude = FakeDedupClaude(answers=[True], broken=broken)
+    cand = _cand("İzmir Devlet Senfoni Orkestrası Konseri", NEXT_WEEK + timedelta(hours=1), 0.95)
+    agent = DedupAgent(claude, candidates_fn=lambda *a: [cand])
+
+    assert agent.find_duplicate(_event(), "venue-aassm") == expected
+    assert len(claude.calls) == 2
 
 
 def test_aday_saati_okunamazsa_otomatik_birlesme_yapilmaz():
