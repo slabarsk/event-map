@@ -7,9 +7,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import anthropic
-from pydantic import ValidationError
 
 from ..config import MODEL_FAST, TZ_OFFSET
+from ..llm import IncompleteResponse, parse_with_retry
 from ..models import ExtractedEvent, ExtractionResult, NormalizedEvent, RawItem, Usage
 
 SYSTEM = """Sen İzmir etkinlik haritası için web sayfalarından etkinlik bilgisi çıkaran bir asistansın.
@@ -50,15 +50,16 @@ def extract_events(
         f"<sayfa>\n{item.text}\n</sayfa>"
     )
     try:
-        res = client.messages.parse(
+        res = parse_with_retry(
+            client,
+            label=f"çıkarım {item.url}",
             model=MODEL_FAST,
             max_tokens=MAX_OUTPUT_TOKENS,
             system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": user}],
             output_format=ExtractionResult,
         )
-    except ValidationError as exc:
-        # Çıktı sınırında kesilen yanıt yarım JSON'dur; SDK stop_reason'a bakmadan ayrıştırır.
+    except IncompleteResponse as exc:
         raise RuntimeError("çıkarım yanıtı yarım kaldı (çıktı sınırı ya da bozuk JSON)") from exc
     usage = Usage(input_tokens=res.usage.input_tokens, output_tokens=res.usage.output_tokens)
     if res.stop_reason in ("refusal", "max_tokens") or res.parsed_output is None:

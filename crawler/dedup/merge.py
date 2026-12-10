@@ -23,6 +23,7 @@ from pydantic import BaseModel
 
 from .. import db
 from ..config import DEDUP_AUTO_MERGE_MAX_MINUTES, DEDUP_AUTO_MERGE_SIM, MODEL_FAST
+from ..llm import IncompleteResponse, parse_with_retry
 from ..models import NormalizedEvent, Usage
 
 log = logging.getLogger(__name__)
@@ -193,13 +194,20 @@ class DedupAgent:
             f"Başlık benzerliği: {cand.get('title_sim')}\n"
             "</kayit_b>"
         )
-        res = self.claude.messages.parse(
-            model=MODEL_FAST,
-            max_tokens=400,
-            system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": prompt}],
-            output_format=SameEvent,
-        )
+        try:
+            res = parse_with_retry(
+                self.claude,
+                label=f"dedup {ev.title}",
+                model=MODEL_FAST,
+                max_tokens=400,
+                system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": prompt}],
+                output_format=SameEvent,
+            )
+        except IncompleteResponse as exc:
+            # Emin olunamayan çift birleştirilmez (SYSTEM'deki kural); karar önbelleğe alınmaz.
+            log.warning("%s", exc)
+            return False
         self.usage.add(Usage(input_tokens=res.usage.input_tokens, output_tokens=res.usage.output_tokens))
         if res.stop_reason in ("refusal", "max_tokens") or res.parsed_output is None:
             same = False
