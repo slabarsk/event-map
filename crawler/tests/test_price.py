@@ -21,7 +21,8 @@ TICKET = "https://biletinial.com/tr-tr/muzik/senfoni"
 class FakeClaude:
     """messages.parse çağrılarını kaydeder; şemaya göre sıradaki cevabı döndürür."""
 
-    def __init__(self, finds=(), estimate=None):
+    def __init__(self, finds=(), estimate=None, broken_find=False):
+        self.broken_find = broken_find
         self.finds = list(finds)
         self.estimate = estimate
         self.calls: list[dict] = []
@@ -29,6 +30,8 @@ class FakeClaude:
 
     def parse(self, *, model, max_tokens, system, messages, output_format):
         self.calls.append({"schema": output_format, "user": messages[0]["content"]})
+        if output_format is PriceFinding and self.broken_find:
+            PriceFinding.model_validate_json('{"found": true, "is_free": false, "evidence":')
         if output_format is PriceFinding:
             out = self.finds.pop(0) if self.finds else _not_found()
         else:
@@ -244,3 +247,9 @@ def test_basvuru_bilgisi_normalize_ve_db_satirina_gecer(fake, monkeypatch):
     (ev,) = fake.events.values()
     assert ev["requires_registration"] is True
     assert ev["price_status"] == "unknown"
+
+
+def test_yarim_fiyat_yaniti_bulunamadi_sayilir_tahmine_gecilir(web):
+    claude = FakeClaude(broken_find=True, estimate=PriceEstimate(price_min=300, price_max=500, reasoning="benzer"))
+    ev = PriceAgent(claude, search=False, similar=lambda v, c: []).fill(_event())
+    assert (ev.price_status, ev.price_min, ev.price_max) == ("estimated", 300, 500)

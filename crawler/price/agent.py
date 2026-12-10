@@ -17,7 +17,7 @@ import logging
 from typing import Any, Callable
 
 import anthropic
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .. import db
 from ..config import MODEL_FAST, PRICE_SEARCH
@@ -191,13 +191,18 @@ class PriceAgent:
         return {"price_min": pmin, "price_max": pmax, "price_status": "estimated", "price_source_url": None}
 
     def _ask(self, system: str, user: str, schema: type[BaseModel]):
-        res = self.claude.messages.parse(
-            model=MODEL_FAST,
-            max_tokens=1000,
-            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": user}],
-            output_format=schema,
-        )
+        try:
+            res = self.claude.messages.parse(
+                model=MODEL_FAST,
+                max_tokens=1000,
+                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": user}],
+                output_format=schema,
+            )
+        except ValidationError as exc:
+            # Yarım/bozuk JSON: "bulunamadı" sayılır, sıradaki adım (tahmin) yine çalışır.
+            log.warning("fiyat yanıtı ayrıştırılamadı (%s): %s", schema.__name__, exc.errors()[0].get("msg"))
+            return None
         self.usage.add(Usage(input_tokens=res.usage.input_tokens, output_tokens=res.usage.output_tokens))
         if res.stop_reason in ("refusal", "max_tokens"):
             return None
