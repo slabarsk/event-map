@@ -2,7 +2,7 @@
 
 İzmir'deki etkinlikleri her gün web'den toplayıp tarih, mekân, kategori ve fiyat bilgisiyle konum tabanlı bir haritada gösteren mobil uygulama. Fiyat yoksa ajan arar; bulamazsa tahmin eder ve **"Tahmini"** olarak etiketler.
 
-> Durum: **Stage 5 – Core MVP.** Fiyat ajanı, yönetim paneli, doğal dil araması (`nl-search`), organizatör paneli, kayıtlı etkinlikler, beş kaynak adapter'ı (AASSM, Biletinial, Bornova, Karşıyaka, İzmir Kültür Sanat Fabrikası) ve kaynaklar arası duplicate merge hazır. [Kaynak kontrolü ve doğrulama](docs/sources.md), [roadmap](roadmap/ROADMAP.md), [mimari](roadmap/architecture.html).
+> Durum: **Stage 5 – Core MVP.** Fiyat ajanı, yönetim paneli, doğal dil araması (`nl-search`), organizatör paneli, kayıtlı etkinlikler, yedi kaynak adapter'ı (AASSM, Biletinial, Bornova, Karşıyaka, İzmir Kültür Sanat Fabrikası, İzmir Kültürsanat, Devlet Tiyatroları İzmir) ve kaynaklar arası duplicate merge hazır. [Kaynak kontrolü ve doğrulama](docs/sources.md), [roadmap](roadmap/ROADMAP.md), [mimari](roadmap/architecture.html).
 
 ## Demo Day hedefleri
 

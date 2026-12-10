@@ -14,7 +14,7 @@ Stage 3 ve Stage 4 tamamlandı. Stage 5'te fiyat ajanı ve yönetim paneli canl�
 
 | Alan | Durum |
 |---|---|
-| Veri toplama | AASSM kaynağı canlı Supabase'e yazıyor. Beş kaynak adapter'ı (AASSM, Biletinial, Bornova, Karşıyaka, İzmir Kültür Sanat Fabrikası) ve duplicate merge hazır. Cron haftalık (Cuma 06:17); daha önce görülen sayfalar atlanarak maliyet düşürüldü. |
+| Veri toplama | AASSM kaynağı canlı Supabase'e yazıyor. Yedi kaynak adapter'ı (AASSM, Biletinial, Bornova, Karşıyaka, İzmir Kültür Sanat Fabrikası, İzmir Kültürsanat, Devlet Tiyatroları İzmir) ve duplicate merge hazır. Cron haftalık (Cuma 06:17); daha önce görülen sayfalar atlanarak maliyet düşürüldü. |
 | Fiyat ajanı | Fiyatı olmayan etkinlikte önce bilet sayfasına, sonra web aramasına bakıyor; bulamazsa tahmin edip "Tahmini" olarak işaretliyor. |
 | Başvuru ile katılım | Ön kayıt ya da başvuru formuyla katılınan etkinlikler "Başvuru ile" etiketiyle gösteriliyor; bunlar için fiyat tahmini yapılmıyor. |
 | Harita | Yakınlaştırma butonları, hafif renkli altlık, mekâna dokununca açılan etkinlik listesi. |
@@ -234,6 +234,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 **Hedef:** Tüm must-have'ler çalışıyor. Midterm demo.
 
 - [x] **5 kaynak adapter'ı:** AASSM, Biletinial, Bornova Belediyesi, Karşıyaka Belediyesi, İzmir Kültür Sanat Fabrikası. JS listelerde Playwright, statik listelerde HTTP; detaylar Firecrawl. Migration, Chromium CI kurulumu, yerel HTML/Chromium testleri ve [kaynak denetimi](../docs/sources.md) hazır.
+- [x] **+2 kaynak (10 Aralık):** İzmir Kültürsanat ve Devlet Tiyatroları İzmir açıldı; canlıda yaklaşan etkinlik veren kaynak sayısını 5'in üstüne çıkarmak için. JS ile dolan detaylarda Firecrawl beklemeli çalışır. Ayrıntı: [kaynak denetimi](../docs/sources.md).
 - [ ] **5 kaynağın canlı doğrulaması:** Migration'ı uygula; küçük limitli crawl ile çıkarım, fiyat, geocoding ve DB yazımını doğrula. Anahtarsız `--discover --limit 3` kontrolü tamamlandı; Karşıyaka'nın güncel takvimi kontrolde boştu.
 - [x] **Fiyat ajanı:** Fiyat yoksa önce etkinliğin bilet/detay sayfasına gider, gerekirse Firecrawl search kullanır, bulursa `looked_up` ve kaynak URL'si yazar. Bulamazsa Claude aynı mekân, kategori ve benzer etkinliklerden bir aralık tahmin eder, `estimated` yazar. UI'da her zaman "Tahmini" rozeti gösterilir.
 - [x] **Duplicate merge:** Önce aday çiftler çıkarılır (`find_event_candidates`): aynı mekân ya da 200 m içinde (`ST_DWithin`), başlangıç saati ±2 saat ve `pg_trgm` başlık benzerliği (`>= 0.25`), ya da başlangıç ±30 dk (benzerlikten bağımsız). Kesin eşleşmeler (`>= 0.75` veya birebir normalize başlık, başlangıç farkı ≤ 30 dk) otomatik birleşir. Belirsiz olanlara Claude evet/hayır kararı verir (`crawler/dedup/`). Kaynaklar `event_sources` altında toplanır; eksik alanlar ve daha güvenilir fiyat (`listed` > `looked_up` > `estimated`) mevcut kayda işlenir (`merge_events`).

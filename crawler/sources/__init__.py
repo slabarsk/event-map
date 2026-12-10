@@ -7,11 +7,16 @@ from .aassm import AassmAdapter
 from .base import SourceAdapter
 from .biletinial import BiletinialAdapter
 from .bornova import BornovaAdapter
+from .devtiyatro import DevtiyatroAdapter
 from .izmirkultur import IzmirKulturAdapter
 from .karsiyaka import KarsiyakaAdapter
+from .kultursanat import KultursanatAdapter
 
 ADAPTERS: dict[str, type[SourceAdapter]] = {
-    cls.slug: cls for cls in (AassmAdapter, BiletinialAdapter, BornovaAdapter, KarsiyakaAdapter, IzmirKulturAdapter)
+    cls.slug: cls for cls in (
+        AassmAdapter, BiletinialAdapter, BornovaAdapter, KarsiyakaAdapter, IzmirKulturAdapter,
+        KultursanatAdapter, DevtiyatroAdapter,
+    )
 }
 
 

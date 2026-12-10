@@ -110,10 +110,11 @@ def _firecrawl():
 
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=2, min=2, max=20), reraise=True)
-def firecrawl_scrape(url: str) -> tuple[str, list[str]]:
-    """(markdown, links) döndürür."""
+def firecrawl_scrape(url: str, wait_ms: int | None = None) -> tuple[str, list[str]]:
+    """(markdown, links) döndürür. wait_ms: içeriği sonradan yükleyen JS sayfalarında bekleme."""
     check_robots(url)
-    doc = _firecrawl().scrape(url, formats=["markdown", "links"], only_main_content=True)
+    options = {"wait_for": wait_ms} if wait_ms else {}
+    doc = _firecrawl().scrape(url, formats=["markdown", "links"], only_main_content=True, **options)
     markdown = getattr(doc, "markdown", None) or ""
     links = list(getattr(doc, "links", None) or [])
     return markdown[:MAX_TEXT_CHARS], links

@@ -8,15 +8,19 @@ from crawler.sources import ADAPTERS, get_adapter
 from crawler.sources import base, fetchers
 from crawler.sources.biletinial import BiletinialAdapter
 from crawler.sources.bornova import BornovaAdapter
+from crawler.sources.devtiyatro import DevtiyatroAdapter
 from crawler.sources.izmirkultur import IzmirKulturAdapter
 from crawler.sources.karsiyaka import KarsiyakaAdapter
+from crawler.sources.kultursanat import KultursanatAdapter
 from crawler.tests.test_pipeline import FakeDb, SOURCE, _claude_returning, _extracted
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_bes_kaynak_kaydi_ayri_ornekler_uretir():
-    assert set(ADAPTERS) == {"aassm", "biletinial", "bornova", "karsiyaka", "izmirkultur"}
+def test_yedi_kaynak_kaydi_ayri_ornekler_uretir():
+    assert set(ADAPTERS) == {
+        "aassm", "biletinial", "bornova", "karsiyaka", "izmirkultur", "kultursanat", "devtiyatro",
+    }
     assert get_adapter("biletinial") is not get_adapter("biletinial")
 
 
@@ -57,6 +61,58 @@ def test_biletinial_sehir_kartlarinda_sinema_kino_mekan_ve_harici_linkler_elenir
     ]
 
 
+
+def test_kultursanat_yalnizca_izgaradaki_etkinlik_sayfalarini_alir(monkeypatch):
+    seen = {}
+
+    def listing(url, **kw):
+        seen.update(kw)
+        return [
+            "https://kultursanat.izmir.bel.tr/event/yeni-yil-festivali/7b42fafd-c9e0-4027-88f4-29bf0bbcc22d",
+            "https://kultursanat.izmir.bel.tr/event/yeni-yil-festivali/7b42fafd-c9e0-4027-88f4-29bf0bbcc22d/",
+            # Kaydırıcıdaki tek seans aynı etkinliğin parçası; etkinlik sayfası tüm seansları verir.
+            "https://kultursanat.izmir.bel.tr/event/session/yeni-yil-festivali/43be2df2-1b1f-4222-9b73-658812dec1e4",
+            "https://kultursanat.izmir.bel.tr/mekanlar",
+            "https://kultursanat.izmir.bel.tr/event/eksik-kimlik",
+            "https://kultursanat.izmir.bel.tr.evil.test/event/x/7b42fafd-c9e0-4027-88f4-29bf0bbcc22d",
+        ]
+
+    monkeypatch.setattr(fetchers, "playwright_listing", listing)
+    assert KultursanatAdapter().discover_urls() == [
+        "https://kultursanat.izmir.bel.tr/event/yeni-yil-festivali/7b42fafd-c9e0-4027-88f4-29bf0bbcc22d",
+    ]
+    assert "_eventGrid_" in seen["link_selector"]
+
+
+def test_devtiyatro_yalnizca_izmir_bolge_izgarasindaki_oyunlari_alir(monkeypatch):
+    monkeypatch.setattr(fetchers, "playwright_listing", lambda *a, **kw: [
+        "https://devtiyatro.gov.tr/tr/oyunlar/kanli-nigar",
+        "https://devtiyatro.gov.tr/tr/oyunlar/kurtlar-sofrasi-",
+        "https://devtiyatro.gov.tr/tr/oyunlar/kanli-nigar?utm_source=x",
+        "https://devtiyatro.gov.tr/api/plays/1",
+        "https://devtiyatro.gov.tr/bolgeler/ankara-devlet-tiyatrosu",
+        "https://biletinial.com/tr-tr/tiyatro/kanli-nigar-izmir-dt",
+    ])
+    adapter = DevtiyatroAdapter()
+    assert adapter.discover_urls() == [
+        "https://devtiyatro.gov.tr/tr/oyunlar/kanli-nigar",
+        "https://devtiyatro.gov.tr/tr/oyunlar/kurtlar-sofrasi-",
+    ]
+    assert adapter.hint == {"only_city": "İzmir"}
+
+
+@pytest.mark.parametrize("adapter_cls, wait_ms", [
+    (KultursanatAdapter, 4000), (DevtiyatroAdapter, 4000), (BornovaAdapter, None),
+])
+def test_js_detaylari_firecrawlda_beklenir_digerleri_beklemez(monkeypatch, adapter_cls, wait_ms):
+    calls = []
+    monkeypatch.setattr(fetchers, "firecrawl_scrape", lambda url, wait_ms=None: (calls.append(wait_ms) or "metin", []))
+    monkeypatch.setattr(fetchers, "polite_sleep", lambda: None)
+    adapter = adapter_cls()
+    monkeypatch.setattr(adapter, "discover_urls", lambda: ["https://example.test/etkinlik"])
+    assert len(list(adapter.fetch())) == 1
+    assert calls == [wait_ms]
+
 def test_cache_detay_kredisi_harcamaz_ve_limit_yeni_sayfalara_uygulanir(monkeypatch):
     adapter = BornovaAdapter()
     urls = ["https://bornova.bel.tr/" + name for name in ("goruldu", "yeni", "sonraki")]
@@ -64,7 +120,7 @@ def test_cache_detay_kredisi_harcamaz_ve_limit_yeni_sayfalara_uygulanir(monkeypa
     adapter.max_items = 1
     calls = []
     monkeypatch.setattr(fetchers, "playwright_listing", lambda *a, **kw: urls)
-    monkeypatch.setattr(base, "_scrape", lambda mode, url: (calls.append(url) or "Etkinlik metni", []))
+    monkeypatch.setattr(base, "_scrape", lambda mode, url, wait_ms=None: (calls.append(url) or "Etkinlik metni", []))
     monkeypatch.setattr(fetchers, "polite_sleep", lambda: None)
     (item,) = list(adapter.fetch())
     assert calls == [urls[1]]
@@ -84,7 +140,7 @@ def test_detay_hatasi_loglanir_diger_ogeler_devam_eder(monkeypatch, all_fail, fa
     monkeypatch.setattr(adapter, "discover_urls", lambda: ["https://bornova.bel.tr/bozuk", "https://bornova.bel.tr/iyi"])
     monkeypatch.setattr(fetchers, "polite_sleep", lambda: None)
 
-    def scrape(mode, url):
+    def scrape(mode, url, wait_ms=None):
         if all_fail or url.endswith("bozuk"):
             if failure == "empty":
                 return "  \n", []
