@@ -249,6 +249,28 @@ def test_fiyat_ve_dedup_veri_seti_gecerli():
         assert r["b"].get("distance_m", 0) <= 200, r["id"]
 
 
+def test_haversine_ve_geocoding_metrikleri():
+    # AASSM ile Kültürpark arası kuş uçuşu ~3,6 km.
+    assert 3400 < scoring.haversine_m(38.3986, 27.0787, 38.4290, 27.1399) < 6500
+    s = scoring.score_geocoding([(50, 400), (900, 400), (None, 400), (3000, 2500)])
+    assert s["n"] == 4
+    assert s["hit"] == 0.25  # yalnızca 50 m eşik içinde
+    assert s["within_1km"] == 0.5
+    assert s["missing"] == 0.25
+    assert s["median_m"] == 900
+
+
+def test_geocoding_veri_seti_gecerli():
+    rows = read_jsonl(DATASETS / "geocoding.jsonl")
+    assert len(rows) >= 25
+    assert len({r["id"] for r in rows}) == len(rows)
+    for r in rows:
+        # İzmir il sınırı kabaca (bbox ile aynı).
+        assert 37.8 <= r["lat"] <= 39.1 and 26.2 <= r["lng"] <= 27.9, r["id"]
+        assert 200 <= r["tolerance_m"] <= 3000, r["id"]
+        assert r["gold"].startswith("osm:"), r["id"]
+
+
 def test_markdown_raporu_bilesen_atlandiginda_da_yazilir():
     from eval.run_eval import render_markdown
 

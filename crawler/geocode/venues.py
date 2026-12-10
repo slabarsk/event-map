@@ -5,7 +5,7 @@ import logging
 
 from .. import db
 from ..config import env
-from .mapbox import geocode
+from .mapbox import geocode_venue
 
 log = logging.getLogger(__name__)
 
@@ -20,9 +20,7 @@ def resolve_venue(name: str, address: str | None) -> str | None:
         log.warning("MAPBOX_SECRET_TOKEN yok, yeni mekân geocode edilemedi: %s", name)
         return None
 
-    point = geocode(f"{name}, {address}" if address else name)
-    if point is None and address:
-        point = geocode(address)
+    point = geocode_venue(name, address)
     if point is None:
         log.info("konum bulunamadı: %s / %s", name, address)
         return None

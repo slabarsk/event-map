@@ -1,0 +1,297 @@
+{
+ "date": "2026-12-10T22:42:27",
+ "label": "geocoding-poi",
+ "limit": null,
+ "components": {
+  "geocoding": {
+   "summary": {
+    "n": 30,
+    "hit": 0.8666666666666667,
+    "within_1km": 0.8666666666666667,
+    "missing": 0.0,
+    "median_m": 66.5,
+    "p90_m": 1084
+   },
+   "items": [
+    {
+     "id": "aassm",
+     "name": "Ahmet Adnan Saygun Sanat Merkezi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 247,
+     "label": "Ahmet Adnan Saygun Sanat Merkezi, Mithatpaşa Cd. No:1087, 35290 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "suat-taser",
+     "name": "Bostanlı Suat Taşer Tiyatrosu",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 14,
+     "label": "Suat Taşer Açık Hava Tiyatrosu, Hasan Ali Yücel Blv., 35590 Karşıyaka, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "ege-akm",
+     "name": "İzmir Konak Ege Üniversitesi AKM Yunus Emre Salonu",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 2834,
+     "label": "Ege, Konak, İzmir, Türkiye",
+     "hit": false
+    },
+    {
+     "id": "nazim-hikmet-km",
+     "name": "Kemeraltı Nazım Hikmet Kültür Merkezi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 7,
+     "label": "Nazım Hikmet Kültür Merkezi, OS-KA Pasajı, 35250 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "iksf",
+     "name": "İzmir Kültür Sanat Fabrikası",
+     "address": "Mimar Sinan Mah., Ziya Gökalp Bulvarı No:36, Konak/İzmir",
+     "tolerance_m": 400,
+     "error_m": 48,
+     "label": "İzmir Kültür Sanat Fabrikası, Atatürk Cd. No:5, 35220 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "kulturpark",
+     "name": "Kültürpark",
+     "address": null,
+     "tolerance_m": 800,
+     "error_m": 345,
+     "label": "Kültürpark, Dr. Refik Saydam Blv. No:7, 35220 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "arkas",
+     "name": "Arkas Sanat Merkezi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 18,
+     "label": "Arkas Sanat Merkezi, Fransa, 35220 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "resim-heykel",
+     "name": "İzmir Resim ve Heykel Müzesi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 63,
+     "label": "İzmir Resim ve Heykel Müzesi, Mimar Sinan, Konak district, Turkey",
+     "hit": true
+    },
+    {
+     "id": "elhamra",
+     "name": "Şehir Tiyatroları Elhamra Sahnesi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 3,
+     "label": "İzmir Büyükşehir Belediyesi Şehir Tiyatroları Elhamra Sahnesi, Milli Kütüphane Cd. No:37 D:39, 35250 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "havagazi",
+     "name": "Tarihi Havagazı Fabrikası",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 74,
+     "label": "Tarihî Havagazı Fabrikası, İzmir, İzmir Province, Turkey",
+     "hit": true
+    },
+    {
+     "id": "konak-pier",
+     "name": "Konak Pier",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 85,
+     "label": "Konak Pier, Atatürk Cd. No:30, 35250 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "tarih-sanat",
+     "name": "İzmir Tarih ve Sanat Müzesi",
+     "address": null,
+     "tolerance_m": 500,
+     "error_m": 1084,
+     "label": "İzmir Tarih ve Sanat Müzesi, İzmir Province, Turkey, Turkey",
+     "hit": false
+    },
+    {
+     "id": "arkeoloji",
+     "name": "İzmir Arkeoloji Müzesi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 5,
+     "label": "İzmir Arkeoloji Müzesi, İzmir, İzmir Province, Turkey",
+     "hit": true
+    },
+    {
+     "id": "ieu",
+     "name": "İzmir Ekonomi Üniversitesi",
+     "address": "Balçova",
+     "tolerance_m": 600,
+     "error_m": 62,
+     "label": "İzmir Ekonomi Üniversitesi, Sakarya Cd. No:156, 35330 Balçova, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "mavibahce",
+     "name": "MaviBahçe AVM",
+     "address": null,
+     "tolerance_m": 500,
+     "error_m": 53,
+     "label": "Mavibahçe AVM, Caher Dudayev Blv No:40, 35590 Karşıyaka, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "kadifekale",
+     "name": "Kadifekale",
+     "address": null,
+     "tolerance_m": 500,
+     "error_m": 72,
+     "label": "Kadifekale, 5271. Sk. 9-11, 35270 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "asik-veysel",
+     "name": "Aşık Veysel Rekreasyon Alanı",
+     "address": "Bornova",
+     "tolerance_m": 1000,
+     "error_m": 90,
+     "label": "Aşık Veysel Rekreasyon Alanı, Bornova Gençlik ve htSpor Park İçi Yolu, 35030 Bornova, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "cesme-kalesi",
+     "name": "Çeşme Kalesi",
+     "address": "Çeşme",
+     "tolerance_m": 400,
+     "error_m": 67,
+     "label": "Çeşme Kalesi, 1015. Sk., 35930 Çeşme, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "bayrakli-akm",
+     "name": "Bayraklı Atatürk Kültür Merkezi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 19704,
+     "label": "Atatürk Kültür Merkezi, 95, Abdülhamit Yavuz Cd., 35410 Gaziemir, Türkiye",
+     "hit": false
+    },
+    {
+     "id": "yesilova",
+     "name": "Yeşilova Höyüğü Ziyaretçi Merkezi",
+     "address": null,
+     "tolerance_m": 500,
+     "error_m": 123,
+     "label": "Yeşilova Höyük Ziyaretçi Merkezi, 6253/1. Sk No:15, 35070 Bornova, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "buca-km",
+     "name": "Buca Kültür Merkezi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 1213,
+     "label": "Özel Buca Kültür Kurs Merkezi, Uğur Mumcu Cd. 18-20 A, 35380 Buca, Türkiye",
+     "hit": false
+    },
+    {
+     "id": "cigli-km",
+     "name": "Çiğli Kültür Merkezi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 13,
+     "label": "Çiğli Kültür Merkezi, 35640 Çiğli, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "optimum",
+     "name": "Optimum AVM",
+     "address": "Gaziemir",
+     "tolerance_m": 500,
+     "error_m": 66,
+     "label": "İzmir Optimum AVM, Akçay Cd. No:101, 35410 Gaziemir, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "asansor",
+     "name": "Tarihi Asansör",
+     "address": "Karataş, Konak",
+     "tolerance_m": 300,
+     "error_m": 18,
+     "label": "İzmir Tarihi Asansör Binası, Şht. Nihatbey Cd. 76/A, 35280 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "pirishtina",
+     "name": "Ahmet Piriştina Kent Arşivi ve Müzesi",
+     "address": null,
+     "tolerance_m": 400,
+     "error_m": 19,
+     "label": "Ahmet Piriştina Kent Arşivi ve Müzesi, İsmet Kaptan Mahallesi Şair Eşref Bulvarı No: 1/A Çankaya, 35210 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "bademler",
+     "name": "Bademler Sanat Köyü",
+     "address": null,
+     "tolerance_m": 2500,
+     "error_m": 610,
+     "label": "Bademler Sanat Köyü, Bademler Cd. No:8, 35432 Urla, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "karsiyaka-carsi",
+     "name": "Karşıyaka Çarşı",
+     "address": null,
+     "tolerance_m": 600,
+     "error_m": 222,
+     "label": "Karşıyaka Çarşı, 1716. Sk. No:15 D:11, 35600 Karşıyaka, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "ege-perla",
+     "name": "Ege Perla",
+     "address": "Konak",
+     "tolerance_m": 500,
+     "error_m": 37,
+     "label": "Ege Perla, Ozan Abay Cd. No:8, 35170 Konak, Türkiye",
+     "hit": true
+    },
+    {
+     "id": "fuar-gaziemir",
+     "name": "Fuar İzmir",
+     "address": "Gaziemir",
+     "tolerance_m": 1000,
+     "error_m": 50,
+     "label": "Fuar İzmir, Gaziemir district, İzmir Province, Turkey",
+     "hit": true
+    },
+    {
+     "id": "bornova-km",
+     "name": "Bornova Kültür Merkezi",
+     "address": null,
+     "tolerance_m": 500,
+     "error_m": 71,
+     "label": "Bornova Kültür Merkezi, Ergene Mahallesi, 35100 Bornova, Türkiye",
+     "hit": true
+    }
+   ],
+   "usage": {
+    "api_calls": 0,
+    "cache_hits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "seconds": 4.1
+  }
+ },
+ "model": "claude-haiku-5-5"
+}

@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 
 from .common import REPO_DIR, RESULTS_DIR, SkipComponent, num, pct
 
-ORDER = ("extraction", "nlsearch", "price", "dedup")
+ORDER = ("extraction", "nlsearch", "price", "dedup", "geocoding")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -180,7 +180,26 @@ def _dedup(c: dict[str, Any]) -> list[str]:
     return lines + [""]
 
 
-RENDER = {"extraction": _extraction, "nlsearch": _nlsearch, "price": _price, "dedup": _dedup}
+def _geocoding(c: dict[str, Any]) -> list[str]:
+    s = c["summary"]
+    lines = ["## Geocoding (yeni mekân konumu)", "",
+             f"{s['n']} mekân; gerçek konum OpenStreetMap'ten, mekân başına kabul eşiği (300–2500 m).", "",
+             "| Metrik | Değer |", "|---|---|",
+             f"| Eşik içinde (doğru yer) | {pct(s['hit'])} |",
+             f"| 1 km içinde | {pct(s['within_1km'])} |",
+             f"| Konum dönmedi | {pct(s['missing'])} |",
+             f"| Medyan hata | {num(s['median_m'])} m |",
+             f"| 90. yüzdelik hata | {num(s['p90_m'])} m |",
+             "", "<details><summary>Mekânlar</summary>", "",
+             "| Mekân | Hata (m) | Eşik | Mapbox sonucu |", "|---|---|---|---|"]
+    for i in c["items"]:
+        err = "HATA" if i.get("error") else ("—" if i["error_m"] is None else num(i["error_m"]))
+        lines.append(f"| {_cell(i['name'])} | {err} | {i['tolerance_m']} | {_cell(i.get('label') or i.get('error') or '')} |")
+    return lines + ["", "</details>", ""]
+
+
+RENDER = {"extraction": _extraction, "nlsearch": _nlsearch, "price": _price, "dedup": _dedup,
+          "geocoding": _geocoding}
 
 
 def _yn(v: bool | None) -> str:

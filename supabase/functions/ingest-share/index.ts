@@ -38,6 +38,43 @@ function foldTr(s: string): string {
   return s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
+async function mapbox(path: string, params: Record<string, string>) {
+  const qs = new URLSearchParams({
+    country: "tr",
+    bbox: IZMIR_BBOX,
+    proximity: IZMIR_CENTER,
+    language: "tr",
+    limit: "1",
+    access_token: MAPBOX_TOKEN,
+    ...params,
+  });
+  const res = await fetch(`https://api.mapbox.com/search/${path}?${qs}`, {
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!res.ok) return null;
+  const body = await res.json();
+  return body?.features?.[0] ?? null;
+}
+
+async function searchPoi(query: string): Promise<GeoPoint | null> {
+  const feature = await mapbox("searchbox/v1/forward", { q: query, types: "poi" });
+  if (!feature) return null;
+  const [lng, lat] = feature.geometry.coordinates as [number, number];
+  const props = feature.properties ?? {};
+  const address = props.full_address ?? props.place_formatted;
+  const name = props.name ?? query;
+  return { lat, lng, label: address ? `${name}, ${address}` : name };
+}
+
+async function geocodeAddress(query: string): Promise<GeoPoint | null> {
+  const q = foldTr(query).includes("izmir") ? query : `${query}, İzmir`;
+  const feature = await mapbox("geocode/v6/forward", { q });
+  if (!feature) return null;
+  const [lng, lat] = feature.geometry.coordinates as [number, number];
+  const props = feature.properties ?? {};
+  return { lat, lng, label: props.full_address ?? props.name ?? q };
+}
+
 Deno.serve(createHandler({
   async userIdFromToken(jwt) {
     const { data, error } = await admin.auth.getUser(jwt);
@@ -61,27 +98,11 @@ Deno.serve(createHandler({
     return row ?? null;
   },
 
+  // Önce Search Box'ta POI (mekân) olarak, yoksa Geocoding v6 ile adres olarak
+  // aranır: v6 mekân adını tanımaz, addaki sokağa ya da semte düşer
+  // (eval/datasets/geocoding.jsonl: v6 %13, POI önce %87 isabet).
   async geocode(query): Promise<GeoPoint | null> {
     if (!MAPBOX_TOKEN || query.trim().length === 0) return null;
-    const q = foldTr(query).includes("izmir") ? query : `${query}, İzmir`;
-    const params = new URLSearchParams({
-      q,
-      country: "tr",
-      bbox: IZMIR_BBOX,
-      proximity: IZMIR_CENTER,
-      language: "tr",
-      limit: "1",
-      access_token: MAPBOX_TOKEN,
-    });
-    const res = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?${params}`, {
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!res.ok) return null;
-    const body = await res.json();
-    const feature = body?.features?.[0];
-    if (!feature) return null;
-    const [lng, lat] = feature.geometry.coordinates as [number, number];
-    const props = feature.properties ?? {};
-    return { lat, lng, label: props.full_address ?? props.name ?? q };
+    return await searchPoi(query) ?? await geocodeAddress(query);
   },
 }));

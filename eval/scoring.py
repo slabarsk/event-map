@@ -4,6 +4,7 @@ Her bileşen için tahmin ile elle etiketlenmiş beklenen çıktıyı karşıla�
 """
 from __future__ import annotations
 
+import math
 import re
 import statistics
 from datetime import datetime, timedelta, timezone
@@ -301,3 +302,39 @@ def score_binary(rows: list[tuple[bool | None, bool]]) -> dict[str, Any]:
     errors = sum(1 for p, _ in rows if p is None)
     return {"n": n, "tp": tp, "fp": fp, "fn": fn, "tn": tn, "errors": errors,
             "accuracy": (tp + tn) / n if n else None, **prf(tp, fp, fn)}
+
+
+# ------------------------------------------------------------- geocoding
+
+def haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    r = 6_371_000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def score_geocoding(rows: list[tuple[float | None, float]]) -> dict[str, Any]:
+    """rows: (hata metre ya da None (konum yok / API hatası), kabul eşiği metre).
+
+    - hit: konum eşik içinde (mekânın kendisi ya da hemen yanı)
+    - within_1km: 1 km içinde (en azından doğru semt)
+    - missing: konum dönmedi (pipeline etkinliği atlar)
+    - median_m / p90_m: dönen konumlarda hata
+    """
+    n = len(rows)
+    errs = sorted(e for e, _ in rows if e is not None)
+    hits = sum(1 for e, tol in rows if e is not None and e <= tol)
+    near = sum(1 for e, _ in rows if e is not None and e <= 1000)
+
+    def q(p: float) -> float | None:
+        return errs[min(len(errs) - 1, int(round(p * (len(errs) - 1))))] if errs else None
+
+    return {
+        "n": n,
+        "hit": hits / n if n else None,
+        "within_1km": near / n if n else None,
+        "missing": (n - len(errs)) / n if n else None,
+        "median_m": statistics.median(errs) if errs else None,
+        "p90_m": q(0.9),
+    }
