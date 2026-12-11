@@ -226,6 +226,18 @@ void main() {
       expect(r.prefill!.lat, 38.43);
     });
 
+    test('şehir durumu; eski sunucuda in_izmir\'den türer', () {
+      ShareCity city(Map<String, dynamic> d) => ShareReadResult.fromJson({
+        'is_event': true,
+        'draft': d,
+        'venue': null,
+      }).prefill!.city;
+      expect(city({...draft(), 'city': 'unstated'}), ShareCity.unstated);
+      expect(city({...draft(), 'city': 'elsewhere'}), ShareCity.elsewhere);
+      expect(city(draft()), ShareCity.izmir);
+      expect(city({...draft(), 'in_izmir': false}), ShareCity.elsewhere);
+    });
+
     test('etkinlik olmayan gönderi', () {
       final r = ShareReadResult.fromJson({
         'is_event': false,
@@ -470,6 +482,42 @@ void main() {
     expect(free.value, isTrue);
   });
 
+  testWidgets('şehir yazmayan gönderide İzmir\'de mi diye sorulur', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 3200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Future<void> pump(ShareCity city) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(city),
+          child: MaterialApp(
+            home: SubmitEventScreen(
+              showTiles: false,
+              now: DateTime.utc(2026, 12, 7, 9),
+              share: ShareContext(
+                prefill: EventPrefill(
+                  title: 'Akustik',
+                  startsAt: DateTime.utc(2026, 12, 9, 18),
+                  city: city,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(ShareCity.unstated);
+    expect(find.textContaining('emin misin?'), findsOneWidget);
+    expect(find.textContaining('yer almıyor'), findsNothing);
+
+    await pump(ShareCity.izmir);
+    expect(find.textContaining('emin misin?'), findsNothing);
+    expect(find.textContaining('yer almıyor'), findsNothing);
+  });
+
   testWidgets('geçmiş tarihli taslakta tarih alınmaz ve uyarı çıkar', (
     tester,
   ) async {
@@ -485,7 +533,7 @@ void main() {
               prefill: EventPrefill(
                 title: 'Eski',
                 startsAt: DateTime.utc(2026, 11, 1, 18),
-                inIzmir: false,
+                city: ShareCity.elsewhere,
               ),
             ),
           ),
@@ -494,7 +542,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('gelecek bir tarih'), findsOneWidget);
-    expect(find.textContaining('İzmir dışında'), findsOneWidget);
+    expect(find.textContaining('İzmir\'de yer almıyor'), findsOneWidget);
     expect(find.text('Başlangıç 20:00'), findsOneWidget);
   });
 }

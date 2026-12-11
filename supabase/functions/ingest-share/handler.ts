@@ -123,7 +123,8 @@ async function resolveVenue(deps: ShareDeps, draft: Draft): Promise<VenueSuggest
       };
     }
   }
-  if (!draft.in_izmir) return none;
+  // Mapbox yalnızca İzmir içinde arar; açıkça başka şehirdeyse yanlış eşleşir.
+  if (draft.city === "elsewhere") return none;
 
   let point = await deps.geocode([name, draft.address].filter(Boolean).join(", "));
   if (!point && name && draft.address) point = await deps.geocode(draft.address);
