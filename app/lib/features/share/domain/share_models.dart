@@ -102,6 +102,27 @@ enum VenueMatch {
   };
 }
 
+/// Gönderide etkinliğin şehrinin nasıl geçtiği.
+enum ShareCity {
+  /// İzmir (ya da bir ilçesi) yazıyor; İzmir'i de içeren bir şehir listesi de
+  /// buna girer.
+  izmir,
+
+  /// Hiç şehir yazmıyor; formda "İzmir'de mi, emin misin?" diye sorulur.
+  unstated,
+
+  /// Açıkça başka bir şehir yazıyor; formda "İzmir'de değil" denir.
+  elsewhere;
+
+  /// `city` alanı; onu göndermeyen eski sunucuda `in_izmir`den türetilir.
+  static ShareCity parse(Map<String, dynamic> draft) => switch (draft['city']) {
+    'izmir' => izmir,
+    'unstated' => unstated,
+    'elsewhere' => elsewhere,
+    _ => draft['in_izmir'] == false ? elsewhere : izmir,
+  };
+}
+
 /// Onay formunu önceden dolduran taslak. Alanlar `ingest-share` yanıtından
 /// gelir; her biri boş olabilir, kullanıcı formda tamamlar.
 class EventPrefill {
@@ -122,7 +143,7 @@ class EventPrefill {
     this.priceMax,
     this.ticketUrl,
     this.requiresRegistration = false,
-    this.inIzmir = true,
+    this.city = ShareCity.izmir,
   });
 
   final String? title;
@@ -145,7 +166,7 @@ class EventPrefill {
   final double? priceMax;
   final String? ticketUrl;
   final bool requiresRegistration;
-  final bool inIzmir;
+  final ShareCity city;
 
   VenueOption? get knownVenue => venueId == null || venueName == null
       ? null
@@ -178,7 +199,7 @@ class EventPrefill {
       priceMax: num_(draft['price_max']),
       ticketUrl: draft['ticket_url'] as String?,
       requiresRegistration: draft['requires_registration'] == true,
-      inIzmir: draft['in_izmir'] != false,
+      city: ShareCity.parse(draft),
     );
   }
 }

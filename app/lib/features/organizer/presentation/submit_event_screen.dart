@@ -431,6 +431,7 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
                           },
                           onChanged: (m) => setState(() => _venueMode = m),
                         ),
+                        ?_cityNote(text),
                         const SizedBox(height: 12),
                         if (_venueMode == _VenueMode.existing)
                           ..._existingVenue(text)
@@ -531,8 +532,6 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
     final p = _prefill;
     final notes = <String>[
       if (p == null) 'Gönderiden bilgi okunamadı; alanları sen doldur.',
-      if (p != null && p.inIzmir == false)
-        'Bu etkinlik İzmir dışında görünüyor; harita yalnızca İzmir içindir.',
       if (p != null && (p.startsAt == null || !p.startsAt!.isAfter(_now)))
         'Gönderide gelecek bir tarih ve saat bulamadık; kontrol et.',
       if (p != null && p.venueMatch == VenueMatch.geocoded)
@@ -559,24 +558,46 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
           ],
         ),
       ],
-      for (final n in notes) ...[
-        const SizedBox(height: 8),
-        Row(
-          key: ValueKey('share-note-$n'),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(
-              Icons.info_outline_rounded,
-              size: 18,
-              color: AppColors.amber,
-            ),
-            const SizedBox(width: 6),
-            Expanded(child: Text(n, style: text.bodySmall)),
-          ],
-        ),
-      ],
+      for (final n in notes) ...[const SizedBox(height: 8), _noteRow(text, n)],
     ];
   }
+
+  /// Mekân bölümünde, gönderide şehrin nasıl geçtiğine göre uyarı.
+  Widget? _cityNote(TextTheme text) {
+    final note = switch (_prefill?.city) {
+      ShareCity.unstated =>
+        'Gönderide İzmir yazmıyor. Bu etkinlik İzmir\'de mi, emin misin?',
+      ShareCity.elsewhere =>
+        'Gönderide başka bir şehir yazıyor; bu etkinlik İzmir\'de yer almıyor. '
+            'Harita yalnızca İzmir içindir.',
+      _ => null,
+    };
+    if (note == null) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: _noteRow(
+        text,
+        note,
+        color: _prefill!.city == ShareCity.elsewhere
+            ? AppColors.error
+            : AppColors.amber,
+      ),
+    );
+  }
+
+  Widget _noteRow(
+    TextTheme text,
+    String note, {
+    Color color = AppColors.amber,
+  }) => Row(
+    key: ValueKey('share-note-$note'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(Icons.info_outline_rounded, size: 18, color: color),
+      const SizedBox(width: 6),
+      Expanded(child: Text(note, style: text.bodySmall)),
+    ],
+  );
 
   Widget _priceField(TextEditingController c, String label) => TextFormField(
     controller: c,

@@ -22,6 +22,7 @@ const DRAFT: Draft = {
   is_free: false,
   ticket_url: null,
   requires_registration: false,
+  city: "izmir",
   in_izmir: true,
 };
 
@@ -232,11 +233,23 @@ Deno.test("ad+adres bulunamazsa yalnızca adresle denenir", async () => {
 });
 
 Deno.test("İzmir dışı etkinlikte geocoding yapılmaz", async () => {
-  const { deps, calls } = fakeDeps({ extract: () => Promise.resolve({ ...DRAFT, in_izmir: false }) });
+  const { deps, calls } = fakeDeps({
+    extract: () => Promise.resolve({ ...DRAFT, city: "elsewhere", in_izmir: false }),
+  });
   const res = await call(deps, request({ caption: CAPTION }));
   assertEquals(res.body.venue.match, "none");
+  assertEquals(res.body.draft.city, "elsewhere");
   assertEquals(res.body.draft.in_izmir, false);
   assertEquals(calls.geocode.length, 0);
+});
+
+Deno.test("şehir yazmıyorsa yine İzmir içinde aranır", async () => {
+  const { deps, calls } = fakeDeps({
+    extract: () => Promise.resolve({ ...DRAFT, address: null, city: "unstated", in_izmir: true }),
+  });
+  const res = await call(deps, request({ caption: CAPTION }));
+  assertEquals(calls.geocode, ["Alsancak Sahne"]);
+  assertEquals(res.body.draft.city, "unstated");
 });
 
 Deno.test("mekân servisi hata verse de taslak döner", async () => {
@@ -280,8 +293,16 @@ const RAW: RawDraft = {
   is_free: null,
   ticket_url: "javascript:alert(1)",
   requires_registration: false,
-  in_izmir: true,
+  city: "izmir",
 };
+
+Deno.test("sanitizeDraft: şehir durumu korunur, eski in_izmir ondan türer", () => {
+  assertEquals([sanitizeDraft(RAW)!.city, sanitizeDraft(RAW)!.in_izmir], ["izmir", true]);
+  const unstated = sanitizeDraft({ ...RAW, city: "unstated" })!;
+  assertEquals([unstated.city, unstated.in_izmir], ["unstated", true]);
+  const elsewhere = sanitizeDraft({ ...RAW, city: "elsewhere" })!;
+  assertEquals([elsewhere.city, elsewhere.in_izmir], ["elsewhere", false]);
+});
 
 Deno.test("sanitizeDraft: metin, tarih, fiyat ve bağlantı temizlenir", () => {
   const d = sanitizeDraft(RAW)!;
