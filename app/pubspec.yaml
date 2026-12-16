@@ -54,6 +54,7 @@ dependencies:
   # ios/Flutter/ephemeral/Packages/.packages/receive_sharing_intent-1.9.0 yolundan bağlar
   # (Runner.xcodeproj). Sürüm yükseltilirse o yol da güncellenir.
   receive_sharing_intent: 1.9.0
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:

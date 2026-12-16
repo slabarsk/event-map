@@ -52,6 +52,10 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Yakınındaki etkinlikleri göstermek için konumun yalnızca arama sırasında kullanılır, saklanmaz.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Aramayı sesle sorabilmen için mikrofon yalnızca sen konuşurken kullanılır; ses kaydedilmez.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Söylediğin soruyu metne çevirip etkinlik aramak için kullanılır; ses saklanmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Etkinlik afişini ya da gönderinin ekran görüntüsünü seçmek için fotoğraflarına erişim gerekir.</string>
 	<key>UIApplicationSceneManifest</key>

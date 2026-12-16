@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/voice/voice_input.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/common.dart';
 import '../../auth/application/auth_controller.dart';
@@ -21,9 +22,14 @@ import '../domain/search_result.dart';
 /// Soru "yakınımda" içeriyorsa sunucu `needs_location` döner; o zaman konum
 /// izni istenir ve soru konumla tekrar gönderilir. İzin yoksa şehir geneli
 /// sonuçlar gösterilir.
+///
+/// Soru sesle de sorulabilir: mikrofon butonu (ya da ana sayfadaki mikrofon,
+/// [startVoice]) Türkçe konuşmayı metne çevirir, konuşma bitince arama
+/// kendiliğinden yapılır. Ses saklanmaz; yalnızca metin aramaya gider.
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key, this.initialQuery});
+  const SearchScreen({super.key, this.initialQuery, this.startVoice = false});
   final String? initialQuery;
+  final bool startVoice;
 
   static const suggestions = [
     'Bu akşam yakınımdaki ücretsiz konserler',
@@ -42,6 +48,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   String? _error;
   bool _loading = false;
   bool _locationDenied = false;
+  bool _listening = false;
+  String _heard = '';
+  String? _voiceNotice;
+  late final VoiceInput _voice = ref.read(voiceInputProvider);
 
   @override
   void initState() {
@@ -49,13 +59,51 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final q = widget.initialQuery?.trim() ?? '';
     if (q.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _run(q));
+    } else if (widget.startVoice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _listen());
     }
   }
 
   @override
   void dispose() {
+    if (_listening) _voice.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _listen() async {
+    if (_listening) {
+      await _voice.stop();
+      return;
+    }
+    if (_loading) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _listening = true;
+      _heard = '';
+      _voiceNotice = null;
+      _error = null;
+    });
+    final result = await _voice.listen(
+      onPartial: (text) {
+        if (!mounted) return;
+        setState(() => _heard = text);
+        _controller.text = text;
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _listening = false;
+      _voiceNotice = switch (result.outcome) {
+        VoiceOutcome.heard => null,
+        VoiceOutcome.nothingHeard =>
+          'Bir şey duyamadım. Mikrofona dokunup tekrar söyleyebilirsin.',
+        VoiceOutcome.unavailable =>
+          'Sesli arama için mikrofon izni gerekiyor ya da bu tarayıcı '
+              'desteklemiyor. Soruyu yazarak da sorabilirsin.',
+      };
+    });
+    if (result.outcome == VoiceOutcome.heard) await _run(result.text);
   }
 
   Future<void> _run(String raw) async {
@@ -138,7 +186,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         child: TextField(
                           key: const ValueKey('search-field'),
                           controller: _controller,
-                          autofocus: widget.initialQuery == null,
+                          autofocus:
+                              widget.initialQuery == null && !widget.startVoice,
                           textInputAction: TextInputAction.search,
                           maxLength: 300,
                           onSubmitted: _run,
@@ -146,10 +195,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             counterText: '',
                             hintText: 'Bu akşam yakınımda ne var?',
                             prefixIcon: const Icon(Icons.auto_awesome_rounded),
-                            suffixIcon: IconButton(
-                              tooltip: 'Ara',
-                              icon: const Icon(Icons.search_rounded),
-                              onPressed: () => _run(_controller.text),
+                            suffixIcon: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  key: const ValueKey('search-mic'),
+                                  tooltip: _listening
+                                      ? 'Dinlemeyi bitir'
+                                      : 'Sesle sor',
+                                  icon: Icon(
+                                    _listening
+                                        ? Icons.stop_circle_rounded
+                                        : Icons.mic_rounded,
+                                    color: _listening ? AppColors.error : null,
+                                  ),
+                                  onPressed: _listen,
+                                ),
+                                IconButton(
+                                  tooltip: 'Ara',
+                                  icon: const Icon(Icons.search_rounded),
+                                  onPressed: () => _run(_controller.text),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -168,7 +235,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           color: AppColors.error,
                           text: _error!,
                         ),
-                      if (result == null && !_loading) ...[
+                      if (_listening)
+                        _ListeningPanel(heard: _heard, onStop: _listen),
+                      if (_voiceNotice != null && !_listening) ...[
+                        _Notice(
+                          icon: Icons.mic_off_rounded,
+                          color: AppColors.amber,
+                          text: _voiceNotice!,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      if (result == null && !_loading && !_listening) ...[
                         const SectionLabel('Örnek sorular'),
                         Wrap(
                           spacing: 8,
@@ -186,7 +263,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ],
                         ),
                       ],
-                      if (result != null) ...[
+                      if (result != null && !_listening) ...[
+                        Text('Anladığım', style: text.labelLarge),
+                        const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -260,6 +339,90 @@ class _Notice extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dinlerken: nabız gibi atan mikrofon ve anlık olarak duyulan cümle.
+class _ListeningPanel extends StatefulWidget {
+  const _ListeningPanel({required this.heard, required this.onStop});
+  final String heard;
+  final VoidCallback onStop;
+
+  @override
+  State<_ListeningPanel> createState() => _ListeningPanelState();
+}
+
+class _ListeningPanelState extends State<_ListeningPanel>
+    with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final heard = widget.heard.trim();
+    return GlassCard(
+      key: const ValueKey('voice-listening'),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      radius: 28,
+      child: Column(
+        children: [
+          AnimatedBuilder(
+            animation: _pulse,
+            builder: (context, child) {
+              final t = Curves.easeInOut.transform(_pulse.value);
+              return Container(
+                width: 96,
+                height: 96,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.error.withValues(alpha: 0.10 + 0.12 * t),
+                ),
+                child: Transform.scale(scale: 0.92 + 0.1 * t, child: child),
+              );
+            },
+            child: Material(
+              color: AppColors.error,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: widget.onStop,
+                child: const SizedBox.square(
+                  dimension: 64,
+                  child: Icon(Icons.mic_rounded, color: Colors.white, size: 32),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('Dinliyorum…', style: text.titleMedium),
+          const SizedBox(height: 8),
+          Text(
+            heard.isEmpty ? '"Bu akşam yakınımdaki ücretsiz konserler"' : heard,
+            textAlign: TextAlign.center,
+            style: text.bodyLarge?.copyWith(
+              color: heard.isEmpty ? AppColors.inkFaint : AppColors.ink,
+              fontStyle: heard.isEmpty ? FontStyle.italic : null,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Bitince kendiliğinden aranır. Ses kaydedilmez.',
+            textAlign: TextAlign.center,
+            style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
           ),
         ],
       ),
