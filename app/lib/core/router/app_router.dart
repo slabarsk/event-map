@@ -56,9 +56,15 @@ abstract final class Routes {
 
   /// Instagram'dan ekle (paylaşım menüsü de buraya açılır).
   static const share = '/share';
-  static String search([String? query]) => query == null
+
+  /// [voice]: ekran açılınca sesli arama hemen başlar.
+  static String search([String? query, bool voice = false]) =>
+      query == null && !voice
       ? '/search'
-      : Uri(path: '/search', queryParameters: {'q': query}).toString();
+      : Uri(
+          path: '/search',
+          queryParameters: {'q': ?query, if (voice) 'voice': '1'},
+        ).toString();
 
   // Web yönetim paneli; yalnızca role = 'admin'.
   static const admin = '/admin';
@@ -130,8 +136,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/search',
-        builder: (_, s) =>
-            SearchScreen(initialQuery: s.uri.queryParameters['q']),
+        builder: (_, s) => SearchScreen(
+          initialQuery: s.uri.queryParameters['q'],
+          startVoice: s.uri.queryParameters['voice'] == '1',
+        ),
       ),
       GoRoute(
         path: Routes.submitEvent,

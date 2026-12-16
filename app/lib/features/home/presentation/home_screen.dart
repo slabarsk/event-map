@@ -135,6 +135,14 @@ class _UserHome extends ConsumerWidget {
                     style: text.bodyMedium,
                   ),
                 ),
+                IconButton(
+                  key: const ValueKey('home-voice'),
+                  tooltip: 'Sesle sor',
+                  icon: const Icon(Icons.mic_rounded),
+                  color: Theme.of(context).colorScheme.primary,
+                  onPressed: () => context.push(Routes.search(null, true)),
+                ),
+                const SizedBox(width: 4),
                 Container(
                   width: 44,
                   height: 44,

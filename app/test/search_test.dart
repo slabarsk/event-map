@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:event_map/core/location/location_service.dart';
+import 'package:event_map/core/router/app_router.dart';
+import 'package:event_map/core/voice/voice_input.dart';
 import 'package:event_map/features/events/application/events_providers.dart';
 import 'package:event_map/features/events/data/demo_events_repository.dart';
 import 'package:event_map/features/events/domain/event_format.dart';
@@ -31,11 +35,48 @@ class _FakeLocation implements LocationService {
   }
 }
 
+/// Testin kontrol ettiği mikrofon: [say] ile kısmi metin, [finish] ile sonuç.
+class _FakeVoice implements VoiceInput {
+  Completer<VoiceResult>? _session;
+  void Function(String)? _onPartial;
+  int listens = 0;
+  int cancels = 0;
+
+  bool get listening => _session != null && !_session!.isCompleted;
+
+  void say(String text) => _onPartial?.call(text);
+
+  void finish(VoiceResult result) => _session?.complete(result);
+
+  @override
+  Future<VoiceResult> listen({required void Function(String) onPartial}) {
+    listens++;
+    _onPartial = onPartial;
+    return (_session = Completer<VoiceResult>()).future;
+  }
+
+  @override
+  Future<void> stop() async =>
+      finish(const VoiceResult(VoiceOutcome.nothingHeard));
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    if (listening) finish(const VoiceResult(VoiceOutcome.nothingHeard));
+  }
+}
+
 DateTime _ist(int y, int m, int d, [int h = 0]) =>
     DateTime.utc(y, m, d, h).subtract(EventFormat.istanbulOffset);
 
 void main() {
   setUpAll(() => initializeDateFormatting('tr'));
+
+  test('arama rotası: soru ve sesli başlatma', () {
+    expect(Routes.search(), '/search');
+    expect(Routes.search('Yarın'), '/search?q=Yar%C4%B1n');
+    expect(Routes.search(null, true), '/search?voice=1');
+  });
 
   group('DemoQuery', () {
     test('demo sorusu: bu akşam yakınımdaki ücretsiz konserler', () {
@@ -137,8 +178,10 @@ void main() {
   group('SearchScreen', () {
     Future<ProviderContainer> pump(
       WidgetTester tester,
-      LocationService location,
-    ) async {
+      LocationService location, {
+      VoiceInput? voice,
+      bool startVoice = false,
+    }) async {
       await tester.binding.setSurfaceSize(const Size(800, 1600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final container = ProviderContainer(
@@ -148,12 +191,16 @@ void main() {
           ),
           clockProvider.overrideWithValue(() => _now),
           locationServiceProvider.overrideWithValue(location),
+          voiceInputProvider.overrideWithValue(voice ?? _FakeVoice()),
         ],
       );
       addTearDown(container.dispose);
       final router = GoRouter(
         routes: [
-          GoRoute(path: '/', builder: (_, _) => const SearchScreen()),
+          GoRoute(
+            path: '/',
+            builder: (_, _) => SearchScreen(startVoice: startVoice),
+          ),
           GoRoute(
             path: '/map',
             builder: (_, _) => const Scaffold(body: Text('HARİTA')),
@@ -167,7 +214,12 @@ void main() {
           child: MaterialApp.router(routerConfig: router),
         ),
       );
-      await tester.pumpAndSettle();
+      // Dinleme paneli sürekli atan bir animasyon; o sırada settle olmaz.
+      if (startVoice) {
+        await tester.pump();
+      } else {
+        await tester.pumpAndSettle();
+      }
       return container;
     }
 
@@ -222,6 +274,83 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('sesle sorulan soru anlık yazılır, bitince aranır', (
+      tester,
+    ) async {
+      final voice = _FakeVoice();
+      final location = _FakeLocation(_kulturpark);
+      await pump(tester, location, voice: voice);
+
+      await tester.tap(find.byKey(const ValueKey('search-mic')));
+      await tester.pump();
+      expect(voice.listens, 1);
+      expect(find.byKey(const ValueKey('voice-listening')), findsOneWidget);
+      expect(find.text(SearchScreen.suggestions.first), findsNothing);
+
+      voice.say('bu akşam yakınımdaki');
+      await tester.pump();
+      expect(find.text('bu akşam yakınımdaki'), findsWidgets);
+
+      const said = 'Bu akşam yakınımdaki ücretsiz konserler';
+      voice.say(said);
+      voice.finish(const VoiceResult(VoiceOutcome.heard, said));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('voice-listening')), findsNothing);
+      expect(location.calls, 1);
+      expect(find.text('Anladığım'), findsOneWidget);
+      expect(find.widgetWithText(Chip, 'Ücretsiz'), findsOneWidget);
+      expect(find.text('Açık Hava Caz Gecesi'), findsOneWidget);
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('search-field')),
+      );
+      expect(field.controller!.text, said);
+    });
+
+    testWidgets('mikrofon kullanılamıyorsa uyarı, yazarak arama açık', (
+      tester,
+    ) async {
+      final voice = _FakeVoice();
+      await pump(tester, _FakeLocation(null), voice: voice);
+
+      await tester.tap(find.byKey(const ValueKey('search-mic')));
+      await tester.pump();
+      voice.finish(const VoiceResult(VoiceOutcome.unavailable));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('mikrofon izni'), findsOneWidget);
+      expect(find.text(SearchScreen.suggestions.first), findsOneWidget);
+    });
+
+    testWidgets('hiçbir şey duyulmazsa arama yapılmaz', (tester) async {
+      final voice = _FakeVoice();
+      final location = _FakeLocation(_kulturpark);
+      await pump(tester, location, voice: voice);
+
+      await tester.tap(find.byKey(const ValueKey('search-mic')));
+      await tester.pump();
+      // Dinlerken mikrofona tekrar dokunmak dinlemeyi bitirir.
+      await tester.tap(find.byKey(const ValueKey('search-mic')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Bir şey duyamadım'), findsOneWidget);
+      expect(find.text('Anladığım'), findsNothing);
+      expect(location.calls, 0);
+    });
+
+    testWidgets('ana sayfadaki mikrofonla açılınca hemen dinler', (
+      tester,
+    ) async {
+      final voice = _FakeVoice();
+      await pump(tester, _FakeLocation(null), voice: voice, startVoice: true);
+      await tester.pump();
+
+      expect(voice.listens, 1);
+      expect(find.byKey(const ValueKey('voice-listening')), findsOneWidget);
+      voice.finish(const VoiceResult(VoiceOutcome.nothingHeard));
+      await tester.pumpAndSettle();
     });
   });
 }
