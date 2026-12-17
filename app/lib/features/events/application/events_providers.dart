@@ -37,7 +37,8 @@ final eventDetailProvider = FutureProvider.autoDispose
 
 /// Filtreler RPC'de de uygulanır; 500 sonuç sınırı öncesinde daraltılır.
 final mapEventsProvider = FutureProvider<List<MapEvent>>((ref) {
-  final filters = ref.watch(mapFiltersProvider);
+  // Saat aralığı cihazda uygulanır; çubuk sürüklenirken istek tekrarlanmaz.
+  final filters = ref.watch(mapFiltersProvider.select((f) => f.withoutHours));
   if (filters.activeCount == 0) return ref.watch(upcomingEventsProvider.future);
   final (from, to) = filters.window(ref.read(clockProvider)());
   return ref

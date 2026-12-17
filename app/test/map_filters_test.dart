@@ -183,6 +183,78 @@ void main() {
     expect(a.selectionCount, 5);
   });
 
+  group('Saat aralığı', () {
+    // _now: cuma 10:00 İstanbul. Saatler İstanbul'a göre, UTC = İstanbul − 3.
+    test('aralıkla kesişen etkinlik görünür; bitişi yoksa üç saat sayılır', () {
+      final events = [
+        _event(
+          'early',
+          start: DateTime.utc(2026, 11, 27, 14),
+          end: DateTime.utc(2026, 11, 27, 16),
+        ),
+        _event(
+          'spans',
+          start: DateTime.utc(2026, 11, 27, 15),
+          end: DateTime.utc(2026, 11, 27, 18),
+        ),
+        _event('no-end', start: DateTime.utc(2026, 11, 27, 15, 30)),
+        _event('late', start: DateTime.utc(2026, 11, 27, 20, 30)),
+      ];
+      const filters = MapFilters(date: MapDateFilter.tonight, hours: (20, 23));
+      expect(filters.apply(events, _now).map((e) => e.id), ['spans', 'no-end']);
+    });
+
+    test('bu akşam aralığı gece yarısını geçebilir', () {
+      final events = [
+        _event(
+          'before-midnight',
+          start: DateTime.utc(2026, 11, 27, 19),
+          end: DateTime.utc(2026, 11, 27, 20, 30),
+        ),
+        _event('after-midnight', start: DateTime.utc(2026, 11, 27, 21, 30)),
+      ];
+      const filters = MapFilters(date: MapDateFilter.tonight, hours: (24, 27));
+      expect(filters.apply(events, _now).map((e) => e.id), ['after-midnight']);
+    });
+
+    test('geçmiş saat şimdiden, aralık günün penceresinden taşmaz', () {
+      const filters = MapFilters(date: MapDateFilter.today, hours: (6, 12));
+      expect(filters.visibleWindow(_now), (
+        _now,
+        DateTime.utc(2026, 11, 27, 9),
+      ));
+      expect(filters.window(_now), (
+        _now,
+        DateTime.utc(2026, 11, 27, 21),
+      ), reason: 'sunucuya giden pencere günün tamamı kalır');
+      const tomorrow = MapFilters(date: MapDateFilter.tomorrow, hours: (9, 12));
+      expect(tomorrow.visibleWindow(_now), (
+        DateTime.utc(2026, 11, 28, 6),
+        DateTime.utc(2026, 11, 28, 9),
+      ));
+    });
+
+    test('çubuk yalnızca tek günlük seçimlerde; gün değişince sıfırlanır', () {
+      expect(const MapFilters().hourBounds, isNull);
+      expect(const MapFilters(date: MapDateFilter.weekend).hourBounds, isNull);
+      expect(const MapFilters(date: MapDateFilter.today).hourBounds, (6, 24));
+      expect(const MapFilters(date: MapDateFilter.tonight).hourBounds, (
+        17,
+        27,
+      ));
+      const filters = MapFilters(date: MapDateFilter.tonight, hours: (20, 23));
+      expect(filters.activeCount, 2);
+      expect(filters.copyWith(freeOnly: true).hours, (20, 23));
+      expect(filters.copyWith(date: MapDateFilter.tonight).hours, (20, 23));
+      expect(filters.copyWith(date: MapDateFilter.tomorrow).hours, isNull);
+      expect(
+        filters.withoutHours,
+        const MapFilters(date: MapDateFilter.tonight),
+      );
+      expect(filters == filters.copyWith(hours: (20, 22)), isFalse);
+    });
+  });
+
   group('Pin kümeleme', () {
     final groups = [
       VenueGroup([_event('a')]),

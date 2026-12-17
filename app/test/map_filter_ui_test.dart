@@ -384,4 +384,45 @@ void main() {
     expect(container.read(mapFiltersProvider).activeCount, 0);
     expect(find.byTooltip('Filtreler'), findsOneWidget);
   });
+
+  testWidgets(
+    'saat çubuğu tek günlük seçimde çıkar, sürüklenince sorgu yinelenmez',
+    (tester) async {
+      final repository = _CountingRepository();
+      final container = await _pump(tester, repository: repository);
+      final notifier = container.read(mapFiltersProvider.notifier);
+      final bar = find.byKey(const ValueKey('map-hour-bar'));
+      expect(bar, findsNothing);
+
+      notifier.apply(const MapFilters(date: MapDateFilter.weekend));
+      await tester.pumpAndSettle();
+      expect(bar, findsNothing);
+
+      notifier.apply(const MapFilters(date: MapDateFilter.tonight));
+      await tester.pumpAndSettle();
+      expect(bar, findsOneWidget);
+      expect(find.text('Bu akşam · tüm saatler'), findsOneWidget);
+      final calls = repository.calls;
+
+      final slider = tester.getRect(
+        find.byKey(const ValueKey('map-hour-slider')),
+      );
+      await tester.dragFrom(
+        Offset(slider.left + 24, slider.center.dy),
+        Offset(slider.width / 2, 0),
+      );
+      await tester.pumpAndSettle();
+      final hours = container.read(mapFiltersProvider).hours;
+      expect(hours, isNotNull);
+      expect(hours!.$1, greaterThan(17));
+      expect(hours.$2, 27);
+      expect(repository.calls, calls);
+      expect(find.byTooltip('Filtreler (2 etkin)'), findsOneWidget);
+
+      await _tapVisible(tester, find.text('${hours.$1}:00–03:00'));
+      expect(container.read(mapFiltersProvider).hours, isNull);
+      expect(container.read(mapFiltersProvider).date, MapDateFilter.tonight);
+      expect(find.text('Bu akşam · tüm saatler'), findsOneWidget);
+    },
+  );
 }
