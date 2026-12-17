@@ -29,6 +29,10 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   final _map = MapController();
 
+  /// Son kamera ayarında görülen filtreler; yalnızca saat aralığı değiştiyse
+  /// kamera yerinde kalır, çubuk sürüklenirken harita zıplamaz.
+  MapFilters? _seenFilters;
+
   @override
   void dispose() {
     _map.dispose();
@@ -55,7 +59,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         48,
         (size.height * 0.35).clamp(0.0, 210.0),
         48,
-        (size.height * 0.25).clamp(0.0, 180.0),
+        (size.height * 0.25).clamp(0.0, 180.0) +
+            // Saat çubuğu açıkken pinler onun altında kalmasın.
+            (ref.read(mapFiltersProvider).hourBounds == null ? 0 : 84),
       ),
       maxZoom: 15,
     );
@@ -75,11 +81,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final values = groups.value ?? const <VenueGroup>[];
     final here = filters.location ?? search?.location;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final hourBar = filters.hourBounds != null;
+    // Saat çubuğu açıkken sağdaki düğmeler onun üstüne çıkar.
+    final controlsLift = hourBar ? 84.0 : 0.0;
 
     // Filtreler/aramanın değişmesi mevcut haritanın kamerasını da günceller.
     ref.listen(venueGroupsProvider, (_, next) {
-      if (ref.read(mapFiltersProvider).activeCount == 0 &&
-          ref.read(mapSearchProvider) == null) {
+      final current = ref.read(mapFiltersProvider);
+      final seen = _seenFilters;
+      _seenFilters = current;
+      if (seen != null &&
+          seen != current &&
+          seen.withoutHours == current.withoutHours) {
+        return;
+      }
+      if (current.activeCount == 0 && ref.read(mapSearchProvider) == null) {
         return;
       }
       final fit = _fit(
@@ -179,7 +195,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ),
         Positioned(
           right: 16,
-          bottom: bottomInset + 124,
+          bottom: bottomInset + 124 + controlsLift,
           child: Column(
             children: [
               GlassIconButton(
@@ -205,8 +221,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         if (widget.showTiles)
           Positioned(
             right: 10,
-            bottom: bottomInset + 92,
+            bottom: bottomInset + 92 + controlsLift,
             child: const MapAttribution(),
+          ),
+        if (hourBar)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: bottomInset + 96,
+            child: MaxWidth(width: 560, child: _HourBar(filters: filters)),
           ),
       ],
     );
@@ -379,6 +402,13 @@ class _ActiveFilters extends ConsumerWidget {
           '${filters.maxPrice} ₺ ve altı',
           filters.copyWith(clearPrice: true),
         ),
+      if (filters.hours case (final from, final to))
+        (
+          Icons.schedule_rounded,
+          AppColors.coral,
+          '${_clock(from)}–${_clock(to)}',
+          filters.copyWith(clearHours: true),
+        ),
       if (filters.radiusKm != null)
         (
           Icons.near_me_rounded,
@@ -485,4 +515,78 @@ class _RemovableChip extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Gün başından itibaren saat → "19:00"; 24 ve sonrası ertesi günün saati.
+String _clock(int hour) => '${(hour % 24).toString().padLeft(2, '0')}:00';
+
+/// Haritanın altında saat aralığı çubuğu: sürükledikçe pinler o saatlerde
+/// süren etkinliklere göre süzülür. Yalnızca tek güne bakan seçimlerde çıkar.
+class _HourBar extends ConsumerWidget {
+  const _HourBar({required this.filters});
+  final MapFilters filters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (lo, hi) = filters.hourBounds!;
+    final (from, to) = filters.hours ?? (lo, hi);
+    final text = Theme.of(context).textTheme;
+    return GlassCard(
+      key: const ValueKey('map-hour-bar'),
+      radius: 22,
+      opacity: 0.92,
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.schedule_rounded,
+                size: 18,
+                color: AppColors.coral,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  filters.hours == null
+                      ? '${filters.date.label} · tüm saatler'
+                      : '${filters.date.label} · ${_clock(from)}–${_clock(to)}',
+                  style: text.titleSmall,
+                ),
+              ),
+              Text(
+                'Sürükle',
+                style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          RangeSlider(
+            key: const ValueKey('map-hour-slider'),
+            min: lo.toDouble(),
+            max: hi.toDouble(),
+            divisions: hi - lo,
+            values: RangeValues(from.toDouble(), to.toDouble()),
+            labels: RangeLabels(_clock(from), _clock(to)),
+            activeColor: AppColors.coral,
+            onChanged: (values) {
+              final start = values.start.round();
+              final end = values.end.round();
+              if (end <= start) return;
+              final current = ref.read(mapFiltersProvider);
+              ref
+                  .read(mapFiltersProvider.notifier)
+                  .apply(
+                    start == lo && end == hi
+                        ? current.copyWith(clearHours: true)
+                        : current.copyWith(hours: (start, end)),
+                  );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }

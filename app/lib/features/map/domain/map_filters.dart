@@ -23,6 +23,7 @@ class MapFilters {
     this.maxPrice,
     this.radiusKm,
     this.location,
+    this.hours,
   });
 
   final MapDateFilter date;
@@ -31,6 +32,21 @@ class MapFilters {
   final int? maxPrice;
   final int? radiusKm;
   final LatLng? location;
+
+  /// Saat çubuğunda seçilen aralık: seçili günün başından itibaren saat
+  /// (17, 27 = 17:00–ertesi 03:00). null: günün tamamı.
+  final (int, int)? hours;
+
+  /// Saat çubuğunun uçları. Yalnızca tek güne bakan seçimlerde var.
+  (int, int)? get hourBounds => switch (date) {
+    MapDateFilter.today || MapDateFilter.tomorrow => (6, 24),
+    MapDateFilter.tonight => (17, 27),
+    MapDateFilter.upcoming || MapDateFilter.weekend => null,
+  };
+
+  /// Sunucuya giden kısım: saat aralığı cihazda uygulanır, çubuk
+  /// sürüklenirken yeni istek gitmez.
+  MapFilters get withoutHours => copyWith(clearHours: true);
 
   /// Aynı seçim yeniden uygulanınca sağlayıcılar tetiklenmez, RPC tekrar gitmez.
   @override
@@ -42,7 +58,8 @@ class MapFilters {
       other.freeOnly == freeOnly &&
       other.maxPrice == maxPrice &&
       other.radiusKm == radiusKm &&
-      other.location == location;
+      other.location == location &&
+      other.hours == hours;
 
   @override
   int get hashCode => Object.hash(
@@ -52,13 +69,15 @@ class MapFilters {
     maxPrice,
     radiusKm,
     location,
+    hours,
   );
 
   int get activeCount =>
       (date == MapDateFilter.upcoming ? 0 : 1) +
       (categories.isEmpty ? 0 : 1) +
       (freeOnly || maxPrice != null ? 1 : 0) +
-      (radiusKm == null ? 0 : 1);
+      (radiusKm == null ? 0 : 1) +
+      (hours == null ? 0 : 1);
 
   /// Kullanıcının gördüğü seçim sayısı: her kategori ayrı sayılır.
   int get selectionCount =>
@@ -73,6 +92,8 @@ class MapFilters {
     int? radiusKm,
     bool clearRadius = false,
     LatLng? location,
+    (int, int)? hours,
+    bool clearHours = false,
   }) => MapFilters(
     date: date ?? this.date,
     categories: Set.unmodifiable(categories ?? this.categories),
@@ -80,6 +101,10 @@ class MapFilters {
     maxPrice: clearPrice ? null : maxPrice ?? this.maxPrice,
     radiusKm: clearRadius ? null : radiusKm ?? this.radiusKm,
     location: clearRadius ? null : location ?? this.location,
+    // Gün değişince eski saat aralığı anlamını yitirir.
+    hours: clearHours || (date != null && date != this.date)
+        ? null
+        : hours ?? this.hours,
   );
 
   /// Gün sınırları cihaz saat diliminden bağımsız, İstanbul saatindedir.
@@ -115,8 +140,37 @@ class MapFilters {
     }
   }
 
-  List<MapEvent> apply(Iterable<MapEvent> events, DateTime now) {
+  /// Saat çubuğunun sıfır noktası: seçili günün (bu akşam için akşamın
+  /// ait olduğu günün) İstanbul'daki başlangıcı.
+  DateTime? _hourOrigin(DateTime now) {
+    final day = EventFormat.istanbulDayStart(now);
+    return switch (date) {
+      MapDateFilter.today => day,
+      MapDateFilter.tomorrow => day.add(const Duration(days: 1)),
+      MapDateFilter.tonight =>
+        EventFormat.toIstanbul(now).hour < 3
+            ? day.subtract(const Duration(days: 1))
+            : day,
+      MapDateFilter.upcoming || MapDateFilter.weekend => null,
+    };
+  }
+
+  /// [window] saat aralığıyla daraltılmış hali; haritada gösterilen budur.
+  (DateTime, DateTime?) visibleWindow(DateTime now) {
     final (from, to) = window(now);
+    final range = hours;
+    final origin = _hourOrigin(now);
+    if (range == null || origin == null) return (from, to);
+    final start = origin.add(Duration(hours: range.$1));
+    final end = origin.add(Duration(hours: range.$2));
+    return (
+      start.isAfter(from) ? start : from,
+      to == null || end.isBefore(to) ? end : to,
+    );
+  }
+
+  List<MapEvent> apply(Iterable<MapEvent> events, DateTime now) {
+    final (from, to) = visibleWindow(now);
     const distance = Distance();
     return events.where((e) {
       final end = e.endsAt ?? e.startsAt.add(const Duration(hours: 3));
