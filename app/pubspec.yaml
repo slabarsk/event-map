@@ -55,6 +55,9 @@ dependencies:
   # (Runner.xcodeproj). Sürüm yükseltilirse o yol da güncellenir.
   receive_sharing_intent: 1.9.0
   speech_to_text: ^7.5.0
+  share_plus: ^13.3.1
+  add_2_calendar: ^3.1.1
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:

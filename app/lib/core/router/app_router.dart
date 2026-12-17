@@ -229,11 +229,14 @@ String? _redirect(
   final path = state.uri.path;
   final atAuthFlow = path == Routes.welcome || path.startsWith('/auth/');
   final atAdmin = path == Routes.admin || path.startsWith('${Routes.admin}/');
+  // Paylaşılan etkinlik bağlantısı oturum olmadan da açılır.
+  final atEvent = path.startsWith('/event/');
 
   if (auth.isLoading && !auth.hasValue) {
     if (path == Routes.splash) return null;
-    // Web'de doğrudan açılan /admin adresi oturum yüklenince geri gelsin.
-    return atAdmin
+    // Web'de doğrudan açılan /admin ve paylaşılan /event adresi oturum
+    // yüklenince geri gelsin.
+    return atAdmin || atEvent
         ? Uri(
             path: Routes.splash,
             queryParameters: {'next': state.uri.toString()},
@@ -243,7 +246,9 @@ String? _redirect(
 
   final user = auth.value;
   final next = state.uri.queryParameters['next'];
-  if (path == Routes.splash && next != null && next.startsWith(Routes.admin)) {
+  if (path == Routes.splash &&
+      next != null &&
+      (next.startsWith(Routes.admin) || next.startsWith('/event/'))) {
     return next;
   }
 
@@ -264,7 +269,7 @@ String? _redirect(
     return path == Routes.adminLogin ? Routes.admin : null;
   }
 
-  if (user == null) return atAuthFlow ? null : Routes.welcome;
+  if (user == null) return atAuthFlow || atEvent ? null : Routes.welcome;
   if (user.isAdmin && (atAuthFlow || path == Routes.splash)) {
     return Routes.admin;
   }

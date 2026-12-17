@@ -9,20 +9,25 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/aurora_background.dart';
 import '../../../core/widgets/common.dart';
+import '../../auth/application/auth_controller.dart';
 import '../../reminders/application/reminders_provider.dart';
 import '../../reminders/domain/reminder_timing.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
 import '../../saved/application/saved_providers.dart';
 import '../application/events_providers.dart';
+import '../data/event_actions.dart';
 import '../domain/event.dart';
 import '../domain/event_detail.dart';
 import '../domain/event_format.dart';
+import '../domain/event_share.dart';
 import 'event_visuals.dart';
 import 'venue_events_sheet.dart';
 
 /// Tek etkinliğin sayfası: görsel, tarih, mekân, fiyat, açıklama, bilet ve
 /// kaynak bağlantıları. Veri `event_detail` RPC'siyle kimliğinden okunur; bu
-/// yüzden adres (`/event/<id>`) doğrudan da açılabilir.
+/// yüzden adres (`/event/<id>`) doğrudan da açılabilir. Paylaşılan bağlantıyla
+/// gelen, oturumu olmayan biri de sayfayı görür; kaydetme ve hatırlatıcı
+/// yerine katılma çağrısı çıkar.
 class EventDetailScreen extends ConsumerWidget {
   const EventDetailScreen({super.key, required this.id});
   final String id;
@@ -30,6 +35,7 @@ class EventDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(eventDetailProvider(id));
+    final signedIn = ref.watch(authControllerProvider).value != null;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -40,14 +46,18 @@ class EventDetailScreen extends ConsumerWidget {
         ),
         title: Text(trUpper('Etkinlik')),
         actions: [
-          if (detail.value case final d?) SaveEventButton(event: d.event),
+          if (detail.value case final d? when signedIn)
+            SaveEventButton(event: d.event),
         ],
       ),
       body: AuroraBackground(
         intensity: 0.6,
         child: SafeArea(
           child: switch (detail) {
-            AsyncData(:final value) when value != null => _Body(detail: value),
+            AsyncData(:final value) when value != null => _Body(
+              detail: value,
+              signedIn: signedIn,
+            ),
             AsyncData() => _Message(
               key: const ValueKey('event-detail-missing'),
               icon: Icons.event_busy_rounded,
@@ -72,8 +82,9 @@ class EventDetailScreen extends ConsumerWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.detail});
+  const _Body({required this.detail, required this.signedIn});
   final EventDetail detail;
+  final bool signedIn;
 
   MapEvent get event => detail.event;
 
@@ -90,6 +101,37 @@ class _Body extends ConsumerWidget {
     }
   }
 
+  Future<void> _share(BuildContext context, WidgetRef ref) async {
+    final actions = ref.read(eventActionsProvider);
+    final shared = await actions.share(
+      EventShare.text(event),
+      subject: event.title,
+    );
+    if (shared || !context.mounted) return;
+    // Paylaşım sayfası olmayan tarayıcı: bağlantı panoya; pano da kapalıysa
+    // elle kopyalanması için gösterilir.
+    final link = EventShare.link(event.id).toString();
+    final copied = await actions.copy(link);
+    if (!context.mounted) return;
+    if (copied) {
+      showMessage(context, 'Bağlantı kopyalandı');
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Etkinlik bağlantısı'),
+        content: SelectableText(link, key: const ValueKey('event-share-link')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Tamam'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
@@ -100,8 +142,10 @@ class _Body extends ConsumerWidget {
     final badge = EventFormat.priceBadge(event);
     final registration = EventFormat.registrationBadge(event);
     final saved =
-        ref.watch(savedIdsProvider).value?.contains(event.id) ?? false;
-    final reminderSet = ref.watch(remindersProvider).value?[event.id] != null;
+        signedIn &&
+        (ref.watch(savedIdsProvider).value?.contains(event.id) ?? false);
+    final reminderSet =
+        signedIn && ref.watch(remindersProvider).value?[event.id] != null;
     final sources = [
       for (final s in detail.sources)
         if (webUri(s.url) != null) s,
@@ -226,6 +270,28 @@ class _Body extends ConsumerWidget {
                         : 'Bilet sayfasını aç',
                   ),
                 ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('event-detail-calendar'),
+                      onPressed: () => CalendarSheet.show(context, event),
+                      icon: const Icon(Icons.event_available_rounded),
+                      label: const Text('Takvime ekle'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('event-detail-share'),
+                      onPressed: () => _share(context, ref),
+                      icon: const Icon(Icons.ios_share_rounded),
+                      label: const Text('Paylaş'),
+                    ),
+                  ),
+                ],
+              ),
               if (saved &&
                   (reminderSet || ReminderTiming.canRemind(event, now))) ...[
                 const SizedBox(height: 12),
@@ -251,6 +317,37 @@ class _Body extends ConsumerWidget {
                     source: s,
                     onTap: () => _open(context, ref, webUri(s.url)),
                   ),
+              ],
+              if (!signedIn) ...[
+                const SizedBox(height: 22),
+                GlassCard(
+                  key: const ValueKey('event-detail-join'),
+                  padding: const EdgeInsets.all(18),
+                  radius: 24,
+                  opacity: 0.85,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        "İzmir'de bu akşam başka neler var?",
+                        style: text.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        "Event Map İzmir'deki etkinlikleri birçok kaynaktan "
+                        'tek haritada toplar. Kaydetmek ve hatırlatıcı kurmak '
+                        'için katıl.',
+                        style: text.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        onPressed: () => context.go(Routes.welcome),
+                        icon: const Icon(Icons.map_rounded),
+                        label: const Text("Event Map'e katıl"),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ],
           ),
@@ -445,6 +542,101 @@ class _Message extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Takvime ekle" seçenekleri. Telefonda takvim uygulamasının kendi ekranı
+/// açılır; web'de Google Takvim ya da Apple Takvim / Outlook için `.ics`.
+class CalendarSheet extends ConsumerWidget {
+  const CalendarSheet({super.key, required this.event});
+  final MapEvent event;
+
+  static Future<void> show(BuildContext context, MapEvent event) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => CalendarSheet(event: event),
+      );
+
+  Future<void> _run(
+    BuildContext context,
+    Future<bool> Function() action,
+    String failure,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    var ok = false;
+    try {
+      ok = await action();
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(failure)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actions = ref.read(eventActionsProvider);
+    final now = ref.read(clockProvider)();
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                'Takvime ekle',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            if (actions.hasDeviceCalendar)
+              ListTile(
+                key: const ValueKey('calendar-device'),
+                leading: const Icon(Icons.calendar_month_rounded),
+                title: const Text('Cihazın takvimi'),
+                subtitle: const Text('Takvim uygulamasında dolu açılır'),
+                onTap: () => _run(
+                  context,
+                  () => actions.addToDeviceCalendar(event),
+                  'Takvim uygulaması açılamadı.',
+                ),
+              ),
+            ListTile(
+              key: const ValueKey('calendar-google'),
+              leading: const Icon(Icons.event_rounded),
+              title: const Text('Google Takvim'),
+              onTap: () => _run(
+                context,
+                () => ref.read(urlOpenerProvider)(
+                  EventShare.googleCalendar(event),
+                ),
+                'Google Takvim açılamadı.',
+              ),
+            ),
+            if (!actions.hasDeviceCalendar)
+              ListTile(
+                key: const ValueKey('calendar-ics'),
+                leading: const Icon(Icons.download_rounded),
+                title: const Text('Apple Takvim / Outlook'),
+                subtitle: const Text('Takvim dosyası (.ics) indirilir'),
+                onTap: () => _run(
+                  context,
+                  () => actions.saveIcs(
+                    EventShare.ics(event, now: now),
+                    fileName: EventShare.icsFileName(event),
+                  ),
+                  'Takvim dosyası hazırlanamadı.',
+                ),
+              ),
+          ],
         ),
       ),
     );
