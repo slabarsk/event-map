@@ -1,11 +1,18 @@
+import 'dart:convert';
+
 import 'package:event_map/core/links.dart';
 import 'package:event_map/core/router/app_router.dart';
+import 'package:event_map/features/auth/application/auth_controller.dart';
+import 'package:event_map/features/auth/data/auth_repository.dart';
+import 'package:event_map/features/auth/domain/app_user.dart';
+import 'package:event_map/features/events/data/event_actions.dart';
 import 'package:event_map/features/events/application/events_providers.dart';
 import 'package:event_map/features/events/data/demo_events_repository.dart';
 import 'package:event_map/features/events/data/events_repository.dart';
 import 'package:event_map/features/events/domain/event.dart';
 import 'package:event_map/features/events/domain/event_detail.dart';
 import 'package:event_map/features/events/domain/event_format.dart';
+import 'package:event_map/features/events/domain/event_share.dart';
 import 'package:event_map/features/events/presentation/event_detail_screen.dart';
 import 'package:event_map/features/events/presentation/venue_events_sheet.dart';
 import 'package:event_map/features/saved/application/saved_providers.dart';
@@ -77,6 +84,64 @@ MapEvent _event({
   requiresRegistration: requiresRegistration,
 );
 
+class _Auth implements AuthRepository {
+  _Auth({this.signedIn = true});
+  final bool signedIn;
+
+  @override
+  Stream<AppUser?> authStateChanges() => const Stream.empty();
+  @override
+  Future<AppUser?> currentUser() async => signedIn
+      ? AppUser(
+          id: 'user',
+          fullName: 'Deniz Test',
+          email: 'deniz@test.local',
+          role: UserRole.user,
+          onboardingCompleted: true,
+          kvkkConsentAt: DateTime(2026, 11, 1),
+        )
+      : null;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeActions implements EventActions {
+  _FakeActions({this.device = true, this.canShare = true, this.canCopy = true});
+  final bool device;
+  final bool canShare;
+  final bool canCopy;
+  final calendar = <MapEvent>[];
+  final shared = <String>[];
+  final copied = <String>[];
+  final ics = <(String, String)>[];
+
+  @override
+  bool get hasDeviceCalendar => device;
+  @override
+  Future<bool> addToDeviceCalendar(MapEvent event) async {
+    calendar.add(event);
+    return true;
+  }
+
+  @override
+  Future<bool> share(String text, {required String subject}) async {
+    if (canShare) shared.add(text);
+    return canShare;
+  }
+
+  @override
+  Future<bool> saveIcs(String content, {required String fileName}) async {
+    ics.add((fileName, content));
+    return true;
+  }
+
+  @override
+  Future<bool> copy(String text) async {
+    if (canCopy) copied.add(text);
+    return canCopy;
+  }
+}
+
 class _FakeEvents extends DemoEventsRepository {
   _FakeEvents(this._detail);
   final Future<EventDetail?> Function(String id) _detail;
@@ -94,8 +159,12 @@ Widget _screen(
   String id = 'e1',
   List<Uri>? opened,
   bool openResult = true,
+  bool signedIn = true,
+  EventActions? actions,
 }) => ProviderScope(
   overrides: [
+    authRepositoryProvider.overrideWithValue(_Auth(signedIn: signedIn)),
+    eventActionsProvider.overrideWithValue(actions ?? _FakeActions()),
     eventsRepositoryProvider.overrideWithValue(repo),
     clockProvider.overrideWithValue(() => _now),
     savedEventsRepositoryProvider.overrideWithValue(
@@ -139,6 +208,72 @@ void main() {
         ],
       });
       expect(d.sources.single.name, 'https://a.example');
+    });
+  });
+
+  group('EventShare', () {
+    test('bağlantı web uygulamasındaki etkinlik sayfasıdır', () {
+      expect(
+        EventShare.link('e1').toString(),
+        'https://slabarsk.github.io/event-map/#/event/e1',
+      );
+    });
+
+    test('tahmini fiyat paylaşılan metinde de etiketlenir', () {
+      final e = _event(priceStatus: PriceStatus.estimated);
+      expect(EventShare.text(e), contains('250–450 ₺ (Tahmini)'));
+      expect(EventShare.text(_event()), isNot(contains('Tahmini')));
+    });
+
+    test('Google Takvim adresi UTC saatleri ve konumu taşır', () {
+      final uri = EventShare.googleCalendar(_event());
+      expect(uri.queryParameters['action'], 'TEMPLATE');
+      expect(uri.queryParameters['text'], 'Caz Gecesi');
+      expect(uri.queryParameters['dates'], '20261212T170000Z/20261212T190000Z');
+      expect(
+        uri.queryParameters['location'],
+        'Kültürpark Sahnesi, Kültürpark, Konak/İzmir',
+      );
+      expect(uri.queryParameters['details'], contains('#/event/e1'));
+    });
+
+    test('.ics: geçerli alanlar, CRLF, kaçış ve 75 bayt katlama', () {
+      final e = _event(
+        description:
+            'Caz; blues, funk\nve sürprizler. ${'Uzun açıklama ' * 12}',
+      );
+      final ics = EventShare.ics(e, now: _now);
+      expect(ics, startsWith('BEGIN:VCALENDAR\r\n'));
+      expect(ics, endsWith('END:VCALENDAR\r\n'));
+      expect(ics, contains('DTSTART:20261212T170000Z\r\n'));
+      expect(ics, contains('DTEND:20261212T190000Z\r\n'));
+      expect(ics, contains('DTSTAMP:20261204T090000Z\r\n'));
+      expect(ics, contains('UID:e1@event-map\r\n'));
+      expect(ics, contains('LOCATION:Kültürpark Sahnesi\\, Kültürpark\\, '));
+      for (final line in ics.split('\r\n')) {
+        expect(utf8.encode(line).length, lessThanOrEqualTo(75), reason: line);
+      }
+      // Katlanmış satırlar birleştirilince açıklama kaçışlı olarak geri gelir.
+      final unfolded = ics.replaceAll('\r\n ', '');
+      expect(
+        unfolded,
+        contains(r'DESCRIPTION:Caz\; blues\, funk\nve sürprizler.'),
+      );
+    });
+
+    test('bitişi olmayan etkinlik iki saat sürer', () {
+      final e = MapEvent(
+        id: 'x',
+        title: 'Söyleşi',
+        startsAt: DateTime.utc(2026, 12, 12, 17),
+        category: 'talk',
+        venueId: 'v',
+        venueName: 'Sahne',
+        lat: 38.4,
+        lng: 27.1,
+      );
+      expect(EventShare.endOf(e), DateTime.utc(2026, 12, 12, 19));
+      expect(EventShare.icsFileName(e), 'soylesi.ics');
     });
   });
 
@@ -442,6 +577,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            authRepositoryProvider.overrideWithValue(_Auth()),
             eventsRepositoryProvider.overrideWithValue(repo),
             clockProvider.overrideWithValue(() => _now),
             savedEventsRepositoryProvider.overrideWithValue(saved),
@@ -453,6 +589,135 @@ void main() {
 
       expect(find.byTooltip('Kayıttan çıkar'), findsOneWidget);
       expect(find.byKey(const ValueKey('reminder-chip-e1')), findsOneWidget);
+    });
+
+    testWidgets('paylaş: metin başlık, tarih, mekân ve bağlantıyı içerir', (
+      tester,
+    ) async {
+      final actions = _FakeActions();
+      final repo = _FakeEvents((_) async => EventDetail(event: _event()));
+      await tester.pumpWidget(_screen(repo, actions: actions));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('event-detail-share')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-detail-share')));
+      await tester.pumpAndSettle();
+
+      final text = actions.shared.single;
+      expect(text, contains('Caz Gecesi'));
+      expect(text, contains('12 Aralık Cumartesi · 20:00–22:00'));
+      expect(text, contains('Kültürpark Sahnesi'));
+      expect(text, contains('#/event/e1'));
+      expect(actions.copied, isEmpty);
+    });
+
+    testWidgets('paylaşım sayfası yoksa bağlantı panoya kopyalanır', (
+      tester,
+    ) async {
+      final actions = _FakeActions(canShare: false);
+      final repo = _FakeEvents((_) async => EventDetail(event: _event()));
+      await tester.pumpWidget(_screen(repo, actions: actions));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('event-detail-share')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-detail-share')));
+      await tester.pumpAndSettle();
+
+      expect(actions.copied, [EventShare.link('e1').toString()]);
+      expect(find.text('Bağlantı kopyalandı'), findsOneWidget);
+    });
+
+    testWidgets('pano da kapalıysa bağlantı seçilebilir olarak gösterilir', (
+      tester,
+    ) async {
+      final actions = _FakeActions(canShare: false, canCopy: false);
+      final repo = _FakeEvents((_) async => EventDetail(event: _event()));
+      await tester.pumpWidget(_screen(repo, actions: actions));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('event-detail-share')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-detail-share')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('event-share-link')), findsOneWidget);
+      expect(find.text(EventShare.link('e1').toString()), findsOneWidget);
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('event-share-link')), findsNothing);
+    });
+
+    testWidgets('telefonda takvim uygulaması ve Google Takvim sunulur', (
+      tester,
+    ) async {
+      final actions = _FakeActions();
+      final opened = <Uri>[];
+      final repo = _FakeEvents((_) async => EventDetail(event: _event()));
+      await tester.pumpWidget(_screen(repo, actions: actions, opened: opened));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('event-detail-calendar')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-detail-calendar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('calendar-ics')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('calendar-device')));
+      await tester.pumpAndSettle();
+      expect(actions.calendar.single.id, 'e1');
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('event-detail-calendar')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-detail-calendar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('calendar-google')));
+      await tester.pumpAndSettle();
+      expect(opened.single.host, 'calendar.google.com');
+    });
+
+    testWidgets('web\'de .ics dosyası indirilir', (tester) async {
+      final actions = _FakeActions(device: false);
+      final repo = _FakeEvents((_) async => EventDetail(event: _event()));
+      await tester.pumpWidget(_screen(repo, actions: actions));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('event-detail-calendar')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-detail-calendar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('calendar-device')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('calendar-ics')));
+      await tester.pumpAndSettle();
+
+      final (name, content) = actions.ics.single;
+      expect(name, 'caz-gecesi.ics');
+      expect(content, contains('SUMMARY:Caz Gecesi'));
+    });
+
+    testWidgets('oturumsuz gelen sayfayı görür, kaydet yerine katıl çağrısı', (
+      tester,
+    ) async {
+      final repo = _FakeEvents((_) async => EventDetail(event: _event()));
+      await tester.pumpWidget(_screen(repo, signedIn: false));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Caz Gecesi'), findsOneWidget);
+      expect(find.byTooltip('Kaydet'), findsNothing);
+      expect(find.byKey(const ValueKey('event-detail-join')), findsOneWidget);
+      expect(find.byKey(const ValueKey('event-detail-share')), findsOneWidget);
     });
 
     testWidgets('kaydedilmemiş etkinlikte hatırlatıcı çipi yok', (

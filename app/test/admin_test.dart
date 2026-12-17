@@ -1,4 +1,5 @@
 import 'package:event_map/core/router/app_router.dart';
+import 'package:event_map/features/events/presentation/event_detail_screen.dart';
 import 'package:event_map/core/theme/app_theme.dart';
 import 'package:event_map/features/admin/application/admin_providers.dart';
 import 'package:event_map/features/admin/data/admin_repository.dart';
@@ -141,6 +142,30 @@ void main() {
       await h.pump(Routes.splash);
       expect(find.byType(ApplicationsScreen), findsOneWidget);
       expect(h.location, Routes.admin);
+    });
+  });
+
+  group('paylaşılan etkinlik bağlantısı', () {
+    testWidgets(
+      'oturum olmadan etkinlik sayfası açılır, diğerleri karşılamaya',
+      (tester) async {
+        final h = _Harness(tester, loggedIn: false);
+        await h.pump(Routes.eventPath('e1'));
+        expect(find.byType(EventDetailScreen), findsOneWidget);
+        expect(h.location, '/event/e1');
+
+        h.router.go(Routes.map);
+        await tester.pumpAndSettle();
+        expect(h.location, Routes.welcome);
+      },
+    );
+
+    testWidgets('admin-only derlemede etkinlik sayfası da admin girişine', (
+      tester,
+    ) async {
+      final h = _Harness(tester, loggedIn: false, adminOnly: true);
+      await h.pump(Routes.eventPath('e1'));
+      expect(h.location, Routes.adminLogin);
     });
   });
 
