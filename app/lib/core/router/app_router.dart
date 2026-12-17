@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/env.dart';
+import '../../features/weekend/presentation/weekend_plan_screen.dart';
 import '../../features/admin/presentation/admin_login_screen.dart';
 import '../../features/admin/presentation/admin_shell.dart';
 import '../../features/admin/presentation/application_detail_screen.dart';
@@ -48,6 +49,9 @@ abstract final class Routes {
       };
   static const notifications = '/notifications';
   static const saved = '/saved';
+
+  /// Hafta sonu plan önerileri.
+  static const weekendPlan = '/weekend-plan';
 
   /// Tek etkinliğin sayfası; kimlik adresten okunur.
   static const event = '/event/:id';
@@ -155,6 +159,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.event,
         builder: (_, s) => EventDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.weekendPlan,
+        builder: (_, _) => const WeekendPlanScreen(),
       ),
       GoRoute(
         path: Routes.notifications,

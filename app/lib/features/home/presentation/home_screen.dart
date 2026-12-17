@@ -191,6 +191,8 @@ class _UserHome extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         const _ShareCard(),
+        const SizedBox(height: 12),
+        const _WeekendPlanCard(),
         const SizedBox(height: 28),
         SectionHeader(
           'Bu akşam',
@@ -660,6 +662,52 @@ class _ShareCard extends StatelessWidget {
                   ),
                   Text(
                     'Ekran görüntüsünü ekle, haritaya pinleyelim.',
+                    style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.inkSoft),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Hafta sonumu planla" ekranına giriş.
+class _WeekendPlanCard extends StatelessWidget {
+  const _WeekendPlanCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return GestureDetector(
+      key: const ValueKey('home-weekend-plan'),
+      onTap: () => context.push(Routes.weekendPlan),
+      child: GlassCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.coral, AppColors.plum],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.weekend_rounded, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Hafta sonumu planla', style: text.titleSmall),
+                  Text(
+                    'Sana göre birkaç plan; seçtiğini kaydedip hatırlatalım.',
                     style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
                   ),
                 ],
