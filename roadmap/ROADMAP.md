@@ -314,7 +314,7 @@ MAPBOX_SECRET_TOKEN=         # crawler (geocoding)
 
 **Sonunda: ürün**
 
-- [x] Public linkte çalışan canlı ürün: [slabarsk.github.io/event-map](https://slabarsk.github.io/event-map/) (web), APK `android-apk` workflow'unun artifact'ı
+- [x] Public linkte çalışan canlı ürün: [slabarsk.github.io/event-map](https://slabarsk.github.io/event-map/) (web), telefona kurulum: [indirme sayfası](https://slabarsk.github.io/event-map/indir/)
 - [ ] Yüksek kaliteli demo videosu (2–3 dk)
 - [x] README ve kurulum adımlarını içeren kod reposu
 - [x] `.env.example`, repoda secret yok
