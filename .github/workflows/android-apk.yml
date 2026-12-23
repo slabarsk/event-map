@@ -1,11 +1,13 @@
 name: android-apk
 
-# Demo ve beta için Android APK'sı derler; Actions sayfasındaki çalıştırmada
-# "event-map-apk" artifact'ı olarak indirilir. Lokal makinede Android SDK
-# gerekmez. Gerekli secret'lar: SUPABASE_URL, SUPABASE_ANON_KEY (publishable
-# anahtar), MAPBOX_PUBLIC_TOKEN (pk.). SUPABASE_SERVICE_ROLE_KEY bu derlemeye
-# ASLA girmez. Release derlemesi şimdilik debug anahtarıyla imzalanır
-# (android/app/build.gradle.kts), mağaza dağıtımı için değildir.
+# Demo ve beta için Android APK'sı derler ve sabit bir adreste yayınlar:
+#   https://github.com/slabarsk/event-map/releases/download/android/event-map.apk
+# İndirme sayfası (Android + iPhone, QR): https://slabarsk.github.io/event-map/indir/
+# Gerekli secret'lar: SUPABASE_URL, SUPABASE_ANON_KEY (publishable anahtar),
+# MAPBOX_PUBLIC_TOKEN (pk.) ve imza için ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASSWORD. SUPABASE_SERVICE_ROLE_KEY bu derlemeye ASLA girmez.
+# İmza anahtarı hep aynı kalmalıdır: değişirse telefondaki uygulama
+# güncellenemez, önce silinmesi gerekir. İmza secret'ı yoksa iş durur.
 
 on:
   push:
@@ -16,7 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # "android" release'ine APK yüklemek için
 
 concurrency:
   group: android-apk
@@ -39,6 +41,22 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: İmza anahtarı
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 ve ANDROID_KEYSTORE_PASSWORD secret'ları gerekli."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/event-map-release.jks
+          {
+            echo "storeFile=event-map-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=event-map"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
       - name: APK derlemesi
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -46,6 +64,8 @@ jobs:
           MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
         run: |
           flutter build apk --release \
+            --target-platform android-arm,android-arm64 \
+            --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
             --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN"
@@ -54,3 +74,13 @@ jobs:
           name: event-map-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+      - name: Herkese açık indirme bağlantısı
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk event-map.apk
+          gh release view android >/dev/null 2>&1 ||
+            gh release create android --target "$GITHUB_SHA" --title "Event Map (Android)" \
+              --notes "Güncel Android sürümü. Kurulum: https://slabarsk.github.io/event-map/indir/"
+          gh release upload android event-map.apk --clobber

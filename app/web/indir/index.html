@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Event Map'i telefonuna indir: İzmir etkinlik haritası">
+  <meta name="theme-color" content="#F4452E">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <title>Event Map'i indir</title>
+  <style>
+    :root { --brand: #F4452E; --button: #C93220; --ink: #1F1A18; --muted: #6A605B; --line: #E8DFDA; --bg: #FFFAF7; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 30rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+    header img { width: 64px; height: 64px; border-radius: 15px; }
+    h1 { font-size: 1.75rem; line-height: 1.15; margin: 0; }
+    header p { margin: .2rem 0 0; color: var(--muted); }
+    section { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+    .button { display: block; text-align: center; padding: .9rem 1rem; border-radius: 12px; background: var(--button); color: #fff; font-weight: 600; text-decoration: none; }
+    .button.quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+    .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    ol { padding-left: 1.3rem; margin: 1rem 0 0; }
+    li + li { margin-top: .4rem; }
+    .note { color: var(--muted); margin: .75rem 0 0; }
+    #qr { text-align: center; }
+    #qr img { width: min(100%, 18rem); image-rendering: pixelated; }
+    #qr p { margin: .5rem 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../icons/Icon-192.png" alt="">
+      <div>
+        <h1>Event Map</h1>
+        <p>İzmir'deki etkinlikler, haritada.</p>
+      </div>
+    </header>
+
+    <section id="qr" hidden>
+      <img src="qr.png" alt="Bu sayfayı telefonda açan QR kod">
+      <p>Telefonunun kamerasıyla okut.</p>
+    </section>
+
+    <section id="android">
+      <h2>Android</h2>
+      <a class="button" href="https://github.com/slabarsk/event-map/releases/download/android/event-map.apk">Android uygulamasını indir</a>
+      <ol>
+        <li>İnen <strong>event-map.apk</strong> dosyasını aç.</li>
+        <li>Sorulursa tarayıcına "bilinmeyen uygulama yükleme" izni ver.</li>
+        <li><strong>Yükle</strong>'ye dokun.</li>
+      </ol>
+      <p class="note">Android 7 veya üstü gerekir.</p>
+    </section>
+
+    <section id="ios">
+      <h2>iPhone</h2>
+      <div id="testflight" hidden>
+        <a class="button" id="testflight-link">TestFlight ile yükle</a>
+        <ol>
+          <li>App Store'dan <strong>TestFlight</strong>'ı kur.</li>
+          <li>Bu sayfaya dönüp yukarıdaki düğmeye dokun.</li>
+          <li><strong>Kabul Et</strong>, ardından <strong>Yükle</strong>'ye dokun.</li>
+        </ol>
+      </div>
+      <p id="testflight-soon">iPhone uygulaması hazırlanıyor. Şimdilik web sürümünü kullanabilirsin.</p>
+    </section>
+
+    <section>
+      <h2>Yüklemeden dene</h2>
+      <a class="button quiet" href="../">Web sürümünü aç</a>
+    </section>
+  </main>
+  <script>
+    // TestFlight herkese açık bağlantısı (App Store Connect → TestFlight → dış
+    // test grubu → Public Link). Boşken iPhone bölümü web sürümüne yönlendirir.
+    const TESTFLIGHT_URL = '';
+
+    const show = (id, on) => { document.getElementById(id).hidden = !on; };
+    if (TESTFLIGHT_URL) document.getElementById('testflight-link').href = TESTFLIGHT_URL;
+    show('testflight', !!TESTFLIGHT_URL);
+    show('testflight-soon', !TESTFLIGHT_URL);
+
+    // iPadOS kendini Mac olarak tanıtır; dokunmatik ekranla ayırt edilir.
+    const ua = navigator.userAgent;
+    const android = /Android/i.test(ua);
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    show('android', !ios);
+    show('ios', !android);
+    show('qr', !android && !ios);
+  </script>
+</body>
+</html>

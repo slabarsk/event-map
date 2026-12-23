@@ -131,7 +131,18 @@ flutter pub get
 flutter run
 ```
 
-**Android APK (demo / beta):** `.github/workflows/android-apk.yml`, `main`'e gelen her `app/` değişikliğinde (ya da Actions → android-apk → Run workflow ile) canlı Supabase ve Mapbox ayarlarıyla release APK'sı derler; çalıştırmanın sayfasındaki **event-map-apk** artifact'ından indirilir. Lokal makinede Android SDK gerekmez. APK debug anahtarıyla imzalıdır; telefona "bilinmeyen kaynaklardan yükleme" izniyle kurulur, mağaza dağıtımı için değildir.
+**Telefona kurulum (demo / beta):** <https://slabarsk.github.io/event-map/indir/> sayfası telefona göre Android ya da iPhone kurulumunu gösterir; bilgisayarda açılınca okutulacak QR kodu çıkar (`app/web/indir/`).
+
+*Android:* `.github/workflows/android-apk.yml`, `main`'e gelen her `app/` değişikliğinde (ya da Actions → android-apk → Run workflow ile) canlı Supabase ve Mapbox ayarlarıyla release APK'sı derler ve [sabit adreste](https://github.com/slabarsk/event-map/releases/download/android/event-map.apk) yayınlar. APK kalıcı bir anahtarla imzalanır, böylece yeni sürüm eskisinin üstüne kurulur. Anahtar repoda yoktur: lokalde `app/android/event-map-release.jks` ve `app/android/key.properties` (ikisi de `.gitignore`'da), CI'da `ANDROID_KEYSTORE_BASE64` ve `ANDROID_KEYSTORE_PASSWORD` secret'ları. Anahtar kaybolursa kurulu uygulamalar güncellenemez; iki dosyanın yedeğini güvenli bir yerde tutun. Debug imzalı eski APK'yı kuranlar önce onu silmelidir.
+
+*iPhone (TestFlight):* App Store Connect'te `com.slabarsk.eventmap` için uygulama kaydı açıldıktan sonra:
+
+```bash
+app/tool/testflight.sh            # yalnızca derle (.ipa)
+app/tool/testflight.sh --upload   # derle ve TestFlight'a yükle
+```
+
+Betik `.env`'den yalnızca `SUPABASE_URL`, `SUPABASE_ANON_KEY` ve `MAPBOX_PUBLIC_TOKEN` değerlerini alır. Herkese açık bağlantı için TestFlight'ta dış test grubu oluşturulur; ilk derleme Apple'ın beta incelemesinden geçer. Onaydan sonra Public Link, `app/web/indir/index.html` içindeki `TESTFLIGHT_URL`'e yazılır. TestFlight derlemeleri 90 gün geçerlidir.
 
 **Admin paneli (web):**
 

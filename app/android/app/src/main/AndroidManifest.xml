@@ -8,7 +8,7 @@
     <!-- Etkinlik hatırlatıcıları: yeniden başlatmadan sonra tekrar kurulur. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
-        android:label="event_map"
+        android:label="Event Map"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
