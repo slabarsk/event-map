@@ -59,6 +59,8 @@
 	<string>Etkinliği takvimine eklemek için kullanılır; takvimin okunmaz.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Takvim ekranında konum önerileri için kullanılabilir; kişilerin saklanmaz.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Yakınındaki etkinlikleri göstermek için konumun yalnızca arama sırasında kullanılır, saklanmaz.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Yakınındaki etkinlikleri göstermek için konumun yalnızca arama sırasında kullanılır, saklanmaz.</string>
 	<key>NSMicrophoneUsageDescription</key>
