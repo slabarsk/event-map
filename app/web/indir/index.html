@@ -25,9 +25,13 @@
     ol { padding-left: 1.3rem; margin: 1rem 0 0; }
     li + li { margin-top: .4rem; }
     .note { color: var(--muted); margin: .75rem 0 0; }
-    #qr { text-align: center; }
-    #qr img { width: min(100%, 18rem); image-rendering: pixelated; }
-    #qr p { margin: .5rem 0 0; }
+    main.wide { max-width: 68rem; }
+    .codes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; text-align: center; }
+    .codes img { display: block; width: 100%; padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; image-rendering: pixelated; }
+    .codes h2 { font-size: 1.5rem; margin: 1rem 0 .25rem; }
+    .codes p { margin: 0; color: var(--muted); }
+    .codes a { display: inline-block; margin-top: .5rem; color: var(--button); font-weight: 600; }
+    @media (max-width: 40rem) { .codes { grid-template-columns: minmax(0, 18rem); justify-content: center; } }
   </style>
 </head>
 <body>
@@ -36,13 +40,31 @@
       <img src="../icons/Icon-192.png" alt="">
       <div>
         <h1>Event Map</h1>
-        <p>İzmir'deki etkinlikler, haritada.</p>
+        <p>İzmir'deki etkinlikler, haritada.<span id="scan" hidden> Telefonunun kamerasıyla okut.</span></p>
       </div>
     </header>
 
     <section id="qr" hidden>
-      <img src="qr.png" alt="Bu sayfayı telefonda açan QR kod">
-      <p>Telefonunun kamerasıyla okut.</p>
+      <div class="codes">
+        <div>
+          <img src="qr-ios.png" alt="iPhone uygulamasını TestFlight'ta açan QR kod">
+          <h2>iPhone</h2>
+          <p>Önce App Store'dan TestFlight'ı kur, sonra kodu okut.</p>
+          <a href="https://testflight.apple.com/join/V1ugMP9R">TestFlight bağlantısı</a>
+        </div>
+        <div>
+          <img src="qr-android.png" alt="Android uygulamasını indiren QR kod">
+          <h2>Android</h2>
+          <p>İnen dosyayı aç, sorulursa yükleme izni ver.</p>
+          <a href="https://github.com/slabarsk/event-map/releases/download/android/event-map.apk">APK'yı indir</a>
+        </div>
+        <div>
+          <img src="qr-web.png" alt="Web sürümünü açan QR kod">
+          <h2>Web</h2>
+          <p>Hiçbir şey yüklemeden tarayıcıda aç.</p>
+          <a href="../">Web sürümünü aç</a>
+        </div>
+      </div>
     </section>
 
     <section id="android">
@@ -69,7 +91,7 @@
       <p id="testflight-soon">iPhone uygulaması hazırlanıyor. Şimdilik web sürümünü kullanabilirsin.</p>
     </section>
 
-    <section>
+    <section id="web">
       <h2>Yüklemeden dene</h2>
       <a class="button quiet" href="../">Web sürümünü aç</a>
     </section>
@@ -77,7 +99,7 @@
   <script>
     // TestFlight herkese açık bağlantısı (App Store Connect → TestFlight → dış
     // test grubu → Public Link). Boşken iPhone bölümü web sürümüne yönlendirir.
-    const TESTFLIGHT_URL = '';
+    const TESTFLIGHT_URL = 'https://testflight.apple.com/join/V1ugMP9R';
 
     const show = (id, on) => { document.getElementById(id).hidden = !on; };
     if (TESTFLIGHT_URL) document.getElementById('testflight-link').href = TESTFLIGHT_URL;
@@ -88,9 +110,14 @@
     const ua = navigator.userAgent;
     const android = /Android/i.test(ua);
     const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    show('android', !ios);
-    show('ios', !android);
-    show('qr', !android && !ios);
+    // Telefonda yalnızca kendi kurulumu, bilgisayarda yan yana üç QR kod.
+    const desktop = !android && !ios;
+    show('android', android);
+    show('ios', ios);
+    show('web', !desktop);
+    show('qr', desktop);
+    show('scan', desktop);
+    document.querySelector('main').classList.toggle('wide', desktop);
   </script>
 </body>
 </html>
