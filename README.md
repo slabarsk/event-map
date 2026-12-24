@@ -131,7 +131,7 @@ flutter pub get
 flutter run
 ```
 
-**Telefona kurulum (demo / beta):** <https://slabarsk.github.io/event-map/indir/> sayfası telefona göre Android ya da iPhone kurulumunu gösterir; bilgisayarda açılınca okutulacak QR kodu çıkar (`app/web/indir/`).
+**Telefona kurulum (demo / beta):** <https://slabarsk.github.io/event-map/indir/> sayfası telefona göre Android ya da iPhone kurulumunu gösterir; bilgisayarda açılınca iPhone (TestFlight), Android ve web için yan yana üç QR kod çıkar (`app/web/indir/`).
 
 *Android:* `.github/workflows/android-apk.yml`, `main`'e gelen her `app/` değişikliğinde (ya da Actions → android-apk → Run workflow ile) canlı Supabase ve Mapbox ayarlarıyla release APK'sı derler ve [sabit adreste](https://github.com/slabarsk/event-map/releases/download/android/event-map.apk) yayınlar. APK kalıcı bir anahtarla imzalanır, böylece yeni sürüm eskisinin üstüne kurulur. Anahtar repoda yoktur: lokalde `app/android/event-map-release.jks` ve `app/android/key.properties` (ikisi de `.gitignore`'da), CI'da `ANDROID_KEYSTORE_BASE64` ve `ANDROID_KEYSTORE_PASSWORD` secret'ları. Anahtar kaybolursa kurulu uygulamalar güncellenemez; iki dosyanın yedeğini güvenli bir yerde tutun. Debug imzalı eski APK'yı kuranlar önce onu silmelidir.
 
