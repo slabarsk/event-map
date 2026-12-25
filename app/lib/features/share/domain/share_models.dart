@@ -111,7 +111,8 @@ enum ShareCity {
   /// Hiç şehir yazmıyor; formda "İzmir'de mi, emin misin?" diye sorulur.
   unstated,
 
-  /// Açıkça başka bir şehir yazıyor; formda "İzmir'de değil" denir.
+  /// Açıkça başka bir şehir yazıyor; form açılmaz, "İzmir'de değil" uyarısı
+  /// çıkar.
   elsewhere;
 
   /// `city` alanı; onu göndermeyen eski sunucuda `in_izmir`den türetilir.
