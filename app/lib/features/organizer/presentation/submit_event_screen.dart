@@ -562,38 +562,24 @@ class _SubmitEventScreenState extends ConsumerState<SubmitEventScreen> {
     ];
   }
 
-  /// Mekân bölümünde, gönderide şehrin nasıl geçtiğine göre uyarı.
+  /// Mekân bölümünde, gönderide hiç şehir yazmıyorsa uyarı. (Başka şehir
+  /// yazıyorsa form açılmaz; bkz. ShareScreen.)
   Widget? _cityNote(TextTheme text) {
-    final note = switch (_prefill?.city) {
-      ShareCity.unstated =>
-        'Gönderide İzmir yazmıyor. Bu etkinlik İzmir\'de mi, emin misin?',
-      ShareCity.elsewhere =>
-        'Gönderide başka bir şehir yazıyor; bu etkinlik İzmir\'de yer almıyor. '
-            'Harita yalnızca İzmir içindir.',
-      _ => null,
-    };
-    if (note == null) return null;
+    if (_prefill?.city != ShareCity.unstated) return null;
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: _noteRow(
         text,
-        note,
-        color: _prefill!.city == ShareCity.elsewhere
-            ? AppColors.error
-            : AppColors.amber,
+        'Gönderide İzmir yazmıyor. Bu etkinlik İzmir\'de mi, emin misin?',
       ),
     );
   }
 
-  Widget _noteRow(
-    TextTheme text,
-    String note, {
-    Color color = AppColors.amber,
-  }) => Row(
+  Widget _noteRow(TextTheme text, String note) => Row(
     key: ValueKey('share-note-$note'),
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(Icons.info_outline_rounded, size: 18, color: color),
+      const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.amber),
       const SizedBox(width: 6),
       Expanded(child: Text(note, style: text.bodySmall)),
     ],

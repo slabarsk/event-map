@@ -326,10 +326,15 @@ void main() {
       WidgetTester tester, {
       SharePayload? initial,
       bool live = false,
+      ShareCity? city,
     }) async {
       await tester.binding.setSurfaceSize(const Size(800, 3200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      shares = live ? _ReadingShareRepository() : DemoShareRepository();
+      shares = city != null
+          ? _CityShareRepository(city)
+          : live
+          ? _ReadingShareRepository()
+          : DemoShareRepository();
       final router = GoRouter(
         initialLocation: '/share',
         routes: [
@@ -422,6 +427,65 @@ void main() {
       expect(draft.priceMin, 250);
     });
 
+    testWidgets('İzmir dışı etkinlikte uyarı çıkar, Tamam boş ekrana döner', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        initial: const SharePayload(
+          url: 'https://www.instagram.com/p/C3/',
+          caption: 'Zorlu PSM, İstanbul konseri',
+        ),
+        city: ShareCity.elsewhere,
+      );
+      await tester.tap(find.byKey(const ValueKey('share-pick-image')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('share-image')), findsOneWidget);
+      await tester.showKeyboard(find.byKey(const ValueKey('share-caption')));
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.text('Bilgileri oku'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Bu etkinlik İzmir'de değil"), findsOneWidget);
+      expect(
+        find.text("Lütfen İzmir'de olan etkinliklerden ekleyiniz."),
+        findsOneWidget,
+      );
+      expect(find.text('PAYLAŞIMI ONAYLA'), findsNothing);
+
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('share-outside-izmir')), findsNothing);
+      expect(find.text("INSTAGRAM'DAN EKLE"), findsOneWidget);
+      // Bağlantı, açıklama ve görsel sıfırlanır.
+      for (final key in ['share-url', 'share-caption']) {
+        final field = tester.widget<TextField>(find.byKey(ValueKey(key)));
+        expect(field.controller!.text, isEmpty, reason: key);
+      }
+      expect(find.byKey(const ValueKey('share-image')), findsNothing);
+      expect(find.byKey(const ValueKey('share-pick-image')), findsOneWidget);
+      // Klavye boş alan için yeniden açılmaz.
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text('PAYLAŞIMI ONAYLA'), findsNothing);
+      expect(shares.submitted, isEmpty);
+    });
+
+    testWidgets('şehir yazmayan gönderide uyarı kartı çıkmaz, form açılır', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        initial: const SharePayload(caption: 'Cuma akşamı akustik konser'),
+        city: ShareCity.unstated,
+      );
+      await tester.tap(find.text('Bilgileri oku'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('share-outside-izmir')), findsNothing);
+      expect(find.text('PAYLAŞIMI ONAYLA'), findsOneWidget);
+    });
+
     testWidgets('bilgileri kendim gireceğim: boş form, bağlantı korunur', (
       tester,
     ) async {
@@ -511,11 +575,9 @@ void main() {
 
     await pump(ShareCity.unstated);
     expect(find.textContaining('emin misin?'), findsOneWidget);
-    expect(find.textContaining('yer almıyor'), findsNothing);
 
     await pump(ShareCity.izmir);
     expect(find.textContaining('emin misin?'), findsNothing);
-    expect(find.textContaining('yer almıyor'), findsNothing);
   });
 
   testWidgets('geçmiş tarihli taslakta tarih alınmaz ve uyarı çıkar', (
@@ -533,7 +595,6 @@ void main() {
               prefill: EventPrefill(
                 title: 'Eski',
                 startsAt: DateTime.utc(2026, 11, 1, 18),
-                city: ShareCity.elsewhere,
               ),
             ),
           ),
@@ -542,7 +603,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('gelecek bir tarih'), findsOneWidget);
-    expect(find.textContaining('İzmir\'de yer almıyor'), findsOneWidget);
     expect(find.text('Başlangıç 20:00'), findsOneWidget);
   });
 }
@@ -552,4 +612,16 @@ void main() {
 class _ReadingShareRepository extends DemoShareRepository {
   @override
   bool get readsPosts => true;
+}
+
+/// Gönderide geçen şehri sabitler.
+class _CityShareRepository extends DemoShareRepository {
+  _CityShareRepository(this.city);
+  final ShareCity city;
+
+  @override
+  Future<ShareReadResult> read(SharePayload payload) async => ShareReadResult(
+    isEvent: true,
+    prefill: EventPrefill(title: 'Konser', city: city),
+  );
 }

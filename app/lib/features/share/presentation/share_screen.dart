@@ -146,6 +146,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         );
         return;
       }
+      if (result.prefill?.city == ShareCity.elsewhere) {
+        _showOutsideIzmir();
+        return;
+      }
       _openForm(
         ShareContext(
           sourceUrl: result.sourceUrl ?? payload.url,
@@ -157,6 +161,41 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     } finally {
       if (mounted) setState(() => _reading = false);
     }
+  }
+
+  void _reset() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _url.clear();
+      _caption.clear();
+      _image = null;
+      _imageMime = null;
+    });
+  }
+
+  /// Gönderide açıkça başka bir şehir yazıyor: onay formu açılmaz, "Tamam"
+  /// alanları boşaltılmış bu ekrana döndürür. Alanlar kart açılırken silinir;
+  /// kart açıkken gelen yeni bir paylaşım kaybolmasın.
+  void _showOutsideIzmir() {
+    _reset();
+    showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        key: const ValueKey('share-outside-izmir'),
+        icon: const Icon(Icons.wrong_location_rounded, color: AppColors.error),
+        title: const Text("Bu etkinlik İzmir'de değil"),
+        content: const Text(
+          "Lütfen İzmir'de olan etkinliklerden ekleyiniz.",
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Tamam'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _openForm(ShareContext share) {
